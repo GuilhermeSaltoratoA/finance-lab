@@ -1,0 +1,298 @@
+/* ==========================================
+   ESTRUTURA PRINCIPAL
+   ========================================== */
+
+.stApp {
+    background-color: #101713;
+}
+
+.block-container {
+    max-width: 1280px;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+[data-testid="stSidebar"] {
+    display: none;
+}
+
+
+/* ==========================================
+   ANIMAÇÕES
+   ========================================== */
+
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* ==========================================
+   IDENTIDADE VISUAL
+   ========================================== */
+
+.brand {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: #F5F8F4;
+}
+
+.brand span {
+    color: #C5F36B;
+}
+
+.hero-title {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-top: 20px;
+    margin-bottom: 6px;
+    animation: fadeSlideUp 0.35s ease-out both;
+}
+
+.hero-description {
+    color: #A5B5A9;
+    font-size: 15px;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.4s ease-out both;
+}
+
+
+/* ==========================================
+   CARTÃO PRINCIPAL
+   ========================================== */
+
+.balance-card {
+    background: linear-gradient(
+        120deg,
+        #C5F36B,
+        #A6DB50
+    );
+
+    color: #142016;
+    border-radius: 24px;
+    padding: 32px;
+    margin-bottom: 24px;
+
+    animation: fadeSlideUp 0.45s ease-out both;
+
+    transition:
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+.balance-card:hover {
+    box-shadow: 0 8px 30px rgba(197, 243, 107, 0.12);
+}
+
+.balance-label {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.balance-value {
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+.balance-description {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.balance-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #8FB744;
+}
+
+.balance-details small {
+    display: block;
+    font-size: 13px;
+}
+
+.balance-details strong {
+    font-size: 22px;
+}
+
+
+/* ==========================================
+   CARTÕES DE FERRAMENTAS
+   ========================================== */
+
+.tool-card {
+    background: #1C2720;
+    border: 1px solid #304331;
+    border-radius: 18px;
+    padding: 24px;
+    min-height: 170px;
+
+    animation: fadeIn 0.5s ease-out both;
+
+    transition:
+        transform 0.25s ease,
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.tool-card:hover {
+    transform: translateY(-5px);
+    background-color: #243229;
+    border-color: #C5F36B;
+
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.tool-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+
+    transition: transform 0.25s ease;
+}
+
+.tool-card:hover .tool-icon {
+    transform: scale(1.12);
+}
+
+.tool-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.tool-description {
+    font-size: 14px;
+    color: #A5B5A9;
+}
+
+
+/* ==========================================
+   TÍTULOS E CONTEÚDOS
+   ========================================== */
+
+[data-testid="stHeading"] {
+    animation: fadeSlideUp 0.35s ease-out both;
+}
+
+[data-testid="stAlert"] {
+    animation: fadeSlideUp 0.4s ease-out both;
+}
+
+
+/* ==========================================
+   GRÁFICOS E TABELAS
+   ========================================== */
+
+[data-testid="stPlotlyChart"] {
+    animation: fadeSlideUp 0.5s ease-out both;
+}
+
+[data-testid="stDataFrame"] {
+    animation: fadeIn 0.4s ease-out both;
+}
+
+
+/* ==========================================
+   INDICADORES
+   ========================================== */
+
+[data-testid="stMetric"] {
+    background-color: #1C2720;
+    border: 1px solid #304331;
+    border-radius: 16px;
+    padding: 20px;
+
+    animation: fadeSlideUp 0.4s ease-out both;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    border-color: #C5F36B;
+}
+
+
+/* ==========================================
+   BOTÕES
+   ========================================== */
+
+.stButton > button {
+    border-radius: 12px;
+    min-height: 44px;
+    font-weight: 600;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.stButton > button:hover {
+    border-color: #C5F36B;
+    color: #C5F36B;
+    transform: translateY(-2px);
+}
+
+.stButton > button:active {
+    transform: scale(0.98);
+}
+
+
+/* ==========================================
+   RODAPÉ
+   ========================================== */
+
+.footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #304331;
+    color: #819287;
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   ACESSIBILIDADE
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
