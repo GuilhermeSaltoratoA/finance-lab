@@ -1,24 +1,31 @@
 import math
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import requests
 
 
 URL_BASE = (
     "https://api.bcb.gov.br/dados/serie/"
-    "bcdata.sgs.{codigo}/dados/ultimos/{quantidade}"
+    "bcdata.sgs.{codigo}/dados"
 )
 
 
 def consultar_serie(codigo, quantidade=1):
-    url = URL_BASE.format(
-        codigo=codigo,
-        quantidade=quantidade
-    )
+    hoje = date.today()
+
+    periodo = max(90, quantidade * 35 + 90)
+
+    data_inicial = hoje - timedelta(days=periodo)
+
+    url = URL_BASE.format(codigo=codigo)
 
     resposta = requests.get(
         url,
-        params={"formato": "json"},
+        params={
+            "formato": "json",
+            "dataInicial": data_inicial.strftime("%d/%m/%Y"),
+            "dataFinal": hoje.strftime("%d/%m/%Y")
+        },
         timeout=15
     )
 
@@ -34,6 +41,15 @@ def consultar_serie(codigo, quantidade=1):
     registros = []
 
     for item in dados:
+        data_referencia = datetime.strptime(
+            item["data"],
+            "%d/%m/%Y"
+        ).date()
+
+        # Ignorar registros com datas futuras
+        if data_referencia > hoje:
+            continue
+
         valor = float(
             str(item["valor"]).replace(",", ".")
         )
@@ -42,17 +58,20 @@ def consultar_serie(codigo, quantidade=1):
             raise ValueError("Indicador inválido.")
 
         registros.append({
-            "data": datetime.strptime(
-                item["data"],
-                "%d/%m/%Y"
-            ).date(),
+            "data": data_referencia,
             "valor": valor
         })
 
-    return sorted(
-        registros,
+    registros.sort(
         key=lambda item: item["data"]
     )
+
+    if len(registros) < quantidade:
+        raise ValueError(
+            f"Histórico insuficiente para a série {codigo}."
+        )
+
+    return registros[-quantidade:]
 
 
 def consultar_cdi():
@@ -80,11 +99,6 @@ def consultar_selic():
 def consultar_ipca():
     registros = consultar_serie(433, 12)
 
-    if len(registros) != 12:
-        raise ValueError(
-            "Histórico insuficiente para calcular o IPCA."
-        )
-
     meses = [
         item["data"].year * 12 + item["data"].month
         for item in registros
@@ -94,7 +108,9 @@ def consultar_ipca():
         atual - anterior != 1
         for anterior, atual in zip(meses, meses[1:])
     ):
-        raise ValueError("Histórico mensal incompleto.")
+        raise ValueError(
+            "Histórico mensal incompleto."
+        )
 
     acumulado = 1.0
 
