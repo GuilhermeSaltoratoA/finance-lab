@@ -9,9 +9,10 @@ from streamlit_option_menu import option_menu
 
 from src.calculos import juros_compostos
 from src.formatacao import formatar_moeda
+from src.investimentos import pagina_investimentos
+from src.mercado import exibir_indicadores
 
 
-# Configuração da aplicação
 st.set_page_config(
     page_title="FinanceLab",
     page_icon="📈",
@@ -20,90 +21,15 @@ st.set_page_config(
 )
 
 
-# Renderização de componentes HTML
 def renderizar_html(conteudo):
     st.html(dedent(conteudo).strip())
 
 
-# Carregar estilos personalizados
 caminho_css = (
     Path(__file__).parent / "assets" / "style.css"
 )
 
 st.html(caminho_css)
-
-
-# Componente de patrimônio
-def exibir_patrimonio(montante, investido, juros, descricao):
-    renderizar_html(
-        f"""
-        <div class="balance-card">
-            <div class="balance-label">
-                Patrimônio projetado
-            </div>
-
-            <div class="balance-value">
-                {formatar_moeda(montante)}
-            </div>
-
-            <div class="balance-description">
-                {descricao}
-            </div>
-
-            <div class="balance-details">
-                <div>
-                    <small>Total investido</small>
-                    <strong>
-                        {formatar_moeda(investido)}
-                    </strong>
-                </div>
-
-                <div>
-                    <small>Rendimentos</small>
-                    <strong>
-                        + {formatar_moeda(juros)}
-                    </strong>
-                </div>
-            </div>
-        </div>
-        """
-    )
-
-
-# Personalização dos gráficos
-def configurar_grafico(fig, altura=350):
-    fig.update_layout(
-        paper_bgcolor="#101713",
-        plot_bgcolor="#101713",
-        font_color="#A5B5A9",
-        hovermode="x unified",
-        legend_title_text="",
-        height=altura,
-        margin=dict(
-            l=10,
-            r=10,
-            t=20,
-            b=10
-        ),
-        separators=",."
-    )
-
-    fig.update_traces(
-        line=dict(width=3)
-    )
-
-    fig.update_xaxes(
-        showgrid=False,
-        title="Meses"
-    )
-
-    fig.update_yaxes(
-        gridcolor="#304331",
-        tickprefix="R$ ",
-        title=None
-    )
-
-    return fig
 
 
 # Identidade visual
@@ -116,10 +42,7 @@ renderizar_html(
 )
 
 
-# ==========================================
-# NAVEGAÇÃO HORIZONTAL
-# ==========================================
-
+# Navegação principal
 pagina = option_menu(
     menu_title=None,
 
@@ -170,19 +93,12 @@ pagina = option_menu(
             "background-color": "#C5F36B",
             "color": "#142016",
             "font-weight": "700"
-        },
-
-        "nav-link-selected i": {
-            "color": "#142016"
         }
     }
 )
 
 
-# ==========================================
-# PÁGINA INICIAL
-# ==========================================
-
+# Página inicial
 if pagina == "Início":
 
     renderizar_html(
@@ -197,6 +113,12 @@ if pagina == "Início":
         """
     )
 
+    # Indicadores econômicos
+    exibir_indicadores()
+
+    st.divider()
+
+    # Simulação ilustrativa
     capital = 1000
     aporte = 200
     taxa = 1
@@ -211,11 +133,42 @@ if pagina == "Início":
 
     total_investido = capital + aporte * meses
 
-    exibir_patrimonio(
-        montante,
-        total_investido,
-        juros,
-        "Simulação ilustrativa · 12 meses"
+    renderizar_html(
+        f"""
+        <div class="balance-card">
+
+            <div class="balance-label">
+                Patrimônio bruto projetado
+            </div>
+
+            <div class="balance-value">
+                {formatar_moeda(montante)}
+            </div>
+
+            <div class="balance-description">
+                Exemplo ilustrativo · 1% a.m. · 12 meses
+            </div>
+
+            <div class="balance-details">
+
+                <div>
+                    <small>Total investido</small>
+                    <strong>
+                        {formatar_moeda(total_investido)}
+                    </strong>
+                </div>
+
+                <div>
+                    <small>Rendimentos brutos</small>
+                    <strong>
+                        + {formatar_moeda(juros)}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+        """
     )
 
     st.subheader("Ferramentas financeiras")
@@ -224,7 +177,7 @@ if pagina == "Início":
         (
             "📈",
             "Investimentos",
-            "Simule o crescimento do seu patrimônio."
+            "Simule CDB, LCI, LCA e outras taxas."
         ),
         (
             "🏦",
@@ -278,9 +231,34 @@ if pagina == "Início":
         color_discrete_sequence=["#C5F36B"]
     )
 
-    fig = configurar_grafico(
-        fig,
-        altura=300
+    fig.update_layout(
+        paper_bgcolor="#101713",
+        plot_bgcolor="#101713",
+        font_color="#A5B5A9",
+        hovermode="x unified",
+        height=300,
+        separators=",.",
+        margin=dict(
+            l=10,
+            r=10,
+            t=20,
+            b=10
+        )
+    )
+
+    fig.update_traces(
+        line=dict(width=3)
+    )
+
+    fig.update_xaxes(
+        showgrid=False,
+        title="Meses"
+    )
+
+    fig.update_yaxes(
+        gridcolor="#304331",
+        tickprefix="R$ ",
+        title=None
     )
 
     st.plotly_chart(
@@ -289,145 +267,25 @@ if pagina == "Início":
     )
 
     st.caption(
-        "Simulação ilustrativa com taxa constante, "
-        "sem impostos, inflação ou tarifas."
+        "Exemplo de juros compostos com taxa "
+        "hipotética, sem impostos ou tarifas."
     )
 
 
-# ==========================================
-# PÁGINA DE INVESTIMENTOS
-# ==========================================
-
+# Investimentos
 elif pagina == "Investimentos":
 
-    st.header("Simulador de investimentos")
-
-    st.caption(
-        "Descubra como seu patrimônio pode "
-        "evoluir ao longo do tempo."
-    )
-
-    esquerda, direita = st.columns([1, 2])
-
-    with esquerda:
-
-        with st.container(border=True):
-
-            st.subheader("Sua simulação")
-
-            capital = st.number_input(
-                "Capital inicial (R$)",
-                min_value=0.0,
-                value=1000.0,
-                step=100.0
-            )
-
-            aporte = st.number_input(
-                "Aporte mensal (R$)",
-                min_value=0.0,
-                value=200.0,
-                step=50.0
-            )
-
-            taxa = st.slider(
-                "Taxa mensal (%)",
-                min_value=0.0,
-                max_value=10.0,
-                value=1.0,
-                step=0.1
-            )
-
-            meses = st.slider(
-                "Período (meses)",
-                min_value=1,
-                max_value=360,
-                value=12
-            )
-
-    montante, juros, historico = juros_compostos(
-        capital,
-        taxa,
-        meses,
-        aporte
-    )
-
-    total_investido = capital + aporte * meses
-
-    df = pd.DataFrame(historico)
-
-    with direita:
-
-        exibir_patrimonio(
-            montante,
-            total_investido,
-            juros,
-            f"Projeção para {meses} meses"
-        )
-
-        st.subheader("Evolução patrimonial")
-
-        fig = px.line(
-            df,
-            x="Mês",
-            y=[
-                "Patrimônio",
-                "Total investido"
-            ],
-            color_discrete_sequence=[
-                "#C5F36B",
-                "#819287"
-            ],
-            labels={
-                "value": "Valor (R$)",
-                "variable": "Indicador"
-            }
-        )
-
-        fig = configurar_grafico(fig)
-
-        st.plotly_chart(
-            fig,
-            width="stretch"
-        )
-
-    with st.expander("Detalhamento mensal"):
-
-        df_formatado = df.copy()
-
-        for coluna in [
-            "Total investido",
-            "Patrimônio",
-            "Rendimentos"
-        ]:
-            df_formatado[coluna] = (
-                df_formatado[coluna].apply(
-                    formatar_moeda
-                )
-            )
-
-        st.dataframe(
-            df_formatado,
-            hide_index=True,
-            width="stretch"
-        )
-
-    st.caption(
-        "Simulação com taxa constante, sem "
-        "impostos, inflação ou tarifas."
-    )
+    pagina_investimentos()
 
 
-# ==========================================
-# PÁGINA DE FINANCIAMENTOS
-# ==========================================
-
+# Financiamentos
 elif pagina == "Financiamentos":
 
     st.header("Simulador de financiamentos")
 
     st.caption(
         "Planeje suas compras e compare "
-        "diferentes condições de financiamento."
+        "condições de financiamento."
     )
 
     st.info(
@@ -436,10 +294,7 @@ elif pagina == "Financiamentos":
     )
 
 
-# ==========================================
-# PÁGINA DE JUROS E MULTAS
-# ==========================================
-
+# Juros e multas
 elif pagina == "Juros e multas":
 
     st.header("Calculadora de juros e multas")
@@ -449,32 +304,32 @@ elif pagina == "Juros e multas":
         "sobre pagamentos em atraso."
     )
 
-    st.info(
-        "Em desenvolvimento. Em breve, "
-        "cálculos de juros e multas por atraso."
-    )
+    st.info("Em desenvolvimento.")
 
 
-# ==========================================
-# PÁGINA SOBRE
-# ==========================================
-
+# Sobre
 elif pagina == "Sobre":
 
     st.header("Sobre o FinanceLab")
 
     st.write(
-        "O FinanceLab é uma plataforma de "
-        "simulações e ferramentas financeiras."
+        "O FinanceLab é um projeto pessoal que "
+        "une finanças, programação e análise de dados."
     )
 
-    st.subheader("Objetivo do projeto")
+    st.subheader("Ferramentas disponíveis")
 
-    st.write(
-        "Simplificar cálculos financeiros e "
-        "auxiliar na análise de diferentes "
-        "cenários por meio de ferramentas "
-        "interativas."
+    st.markdown(
+        """
+        - Simulador de renda fixa
+        - Rentabilidade prefixada
+        - Rentabilidade vinculada ao CDI
+        - Rentabilidade vinculada ao IPCA
+        - Simulação com aportes mensais
+        - Estimativa de IR e IOF
+        - Gráficos de patrimônio bruto e líquido
+        - Indicadores econômicos do Banco Central
+        """
     )
 
     st.subheader("Tecnologias utilizadas")
@@ -485,9 +340,17 @@ elif pagina == "Sobre":
         - Streamlit
         - Pandas
         - Plotly
+        - Requests
         - HTML e CSS
         - Git e GitHub
         """
+    )
+
+    st.subheader("Fonte dos indicadores")
+
+    st.markdown(
+        "[Banco Central do Brasil — Dados Abertos]"
+        "(https://dadosabertos.bcb.gov.br/)"
     )
 
     st.subheader("Desenvolvedor")
@@ -500,10 +363,7 @@ elif pagina == "Sobre":
     )
 
 
-# ==========================================
-# RODAPÉ
-# ==========================================
-
+# Rodapé
 renderizar_html(
     """
     <div class="footer">
