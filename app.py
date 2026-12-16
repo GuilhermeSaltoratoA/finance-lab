@@ -10,9 +10,9 @@ from streamlit_option_menu import option_menu
 from src.calculos import juros_compostos
 from src.formatacao import formatar_moeda
 from src.investimentos import pagina_investimentos
+from src.mercado import exibir_indicadores
 
 
-# Configuração da aplicação
 st.set_page_config(
     page_title="FinanceLab",
     page_icon="📈",
@@ -21,12 +21,10 @@ st.set_page_config(
 )
 
 
-# Renderização de HTML
 def renderizar_html(conteudo):
     st.html(dedent(conteudo).strip())
 
 
-# Carregar CSS
 caminho_css = (
     Path(__file__).parent / "assets" / "style.css"
 )
@@ -44,7 +42,7 @@ renderizar_html(
 )
 
 
-# Navegação
+# Navegação principal
 pagina = option_menu(
     menu_title=None,
 
@@ -100,10 +98,7 @@ pagina = option_menu(
 )
 
 
-# ==========================================
-# PÁGINA INICIAL
-# ==========================================
-
+# Página inicial
 if pagina == "Início":
 
     renderizar_html(
@@ -118,6 +113,12 @@ if pagina == "Início":
         """
     )
 
+    # Indicadores econômicos
+    exibir_indicadores()
+
+    st.divider()
+
+    # Simulação ilustrativa
     capital = 1000
     aporte = 200
     taxa = 1
@@ -199,7 +200,6 @@ if pagina == "Início":
         icone, titulo, descricao = ferramenta
 
         with coluna:
-
             renderizar_html(
                 f"""
                 <div class="tool-card">
@@ -272,19 +272,13 @@ if pagina == "Início":
     )
 
 
-# ==========================================
-# INVESTIMENTOS
-# ==========================================
-
+# Investimentos
 elif pagina == "Investimentos":
 
     pagina_investimentos()
 
 
-# ==========================================
-# FINANCIAMENTOS
-# ==========================================
-
+# Financiamentos
 elif pagina == "Financiamentos":
 
     st.header("Simulador de financiamentos")
@@ -300,10 +294,7 @@ elif pagina == "Financiamentos":
     )
 
 
-# ==========================================
-# JUROS E MULTAS
-# ==========================================
-
+# Juros e multas
 elif pagina == "Juros e multas":
 
     st.header("Calculadora de juros e multas")
@@ -313,15 +304,10 @@ elif pagina == "Juros e multas":
         "sobre pagamentos em atraso."
     )
 
-    st.info(
-        "Em desenvolvimento."
-    )
+    st.info("Em desenvolvimento.")
 
 
-# ==========================================
-# SOBRE
-# ==========================================
-
+# Sobre
 elif pagina == "Sobre":
 
     st.header("Sobre o FinanceLab")
@@ -342,6 +328,7 @@ elif pagina == "Sobre":
         - Simulação com aportes mensais
         - Estimativa de IR e IOF
         - Gráficos de patrimônio bruto e líquido
+        - Indicadores econômicos do Banco Central
         """
     )
 
@@ -353,9 +340,17 @@ elif pagina == "Sobre":
         - Streamlit
         - Pandas
         - Plotly
+        - Requests
         - HTML e CSS
         - Git e GitHub
         """
+    )
+
+    st.subheader("Fonte dos indicadores")
+
+    st.markdown(
+        "[Banco Central do Brasil — Dados Abertos]"
+        "(https://dadosabertos.bcb.gov.br/)"
     )
 
     st.subheader("Desenvolvedor")
@@ -368,10 +363,7 @@ elif pagina == "Sobre":
     )
 
 
-# ==========================================
-# RODAPÉ
-# ==========================================
-
+# Rodapé
 renderizar_html(
     """
     <div class="footer">
