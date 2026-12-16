@@ -5,10 +5,7 @@ from datetime import date
 from src.tributacao import calcular_tributacao
 
 
-# ==========================================
-# VALIDAÇÃO
-# ==========================================
-
+# Validação dos parâmetros
 def validar_taxa(taxa):
     if not math.isfinite(taxa) or taxa <= -100:
         raise ValueError("Taxa inválida.")
@@ -25,10 +22,7 @@ def validar_parametros(capital, aporte, meses):
         raise ValueError("Prazo inválido.")
 
 
-# ==========================================
-# CONVERSÃO DE TAXAS
-# ==========================================
-
+# Conversão de taxas
 def taxa_anual_para_mensal(taxa_anual):
     validar_taxa(taxa_anual)
 
@@ -45,16 +39,14 @@ def taxa_mensal_para_anual(taxa_mensal):
     ) * 100
 
 
-# ==========================================
-# TIPOS DE RENTABILIDADE
-# ==========================================
-
+# Rentabilidade prefixada
 def calcular_prefixado(taxa_anual):
     validar_taxa(taxa_anual)
 
     return taxa_anual
 
 
+# Rentabilidade pós-fixada
 def calcular_pos_fixado(cdi_anual, percentual_cdi):
     validar_taxa(cdi_anual)
 
@@ -80,6 +72,7 @@ def calcular_pos_fixado(cdi_anual, percentual_cdi):
     ) * 100
 
 
+# Rentabilidade híbrida
 def calcular_hibrido(ipca_anual, taxa_real):
     validar_taxa(ipca_anual)
     validar_taxa(taxa_real)
@@ -91,10 +84,7 @@ def calcular_hibrido(ipca_anual, taxa_real):
     ) * 100
 
 
-# ==========================================
-# MANIPULAÇÃO DE DATAS
-# ==========================================
-
+# Manipulação de datas
 def adicionar_meses(data_inicial, meses):
     mes = data_inicial.month - 1 + meses
 
@@ -108,10 +98,7 @@ def adicionar_meses(data_inicial, meses):
     return date(ano, mes, dia)
 
 
-# ==========================================
-# SIMULAÇÃO DE RENDA FIXA
-# ==========================================
-
+# Simulação de renda fixa
 def simular_renda_fixa(
     capital,
     aporte,
@@ -193,6 +180,7 @@ def simular_renda_fixa(
             total_iof += impostos["valor_iof"]
 
             if mes_atual == meses:
+
                 detalhamento_aportes.append({
                     "Data da aplicação": data_aporte,
                     "Data do resgate": data_resgate,
