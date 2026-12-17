@@ -17,14 +17,7 @@
 
 ## Sobre
 
-O FinanceLab é um projeto pessoal que une minha experiência
-na área financeira ao desenvolvimento de software.
-
-A ideia é transformar cálculos que normalmente fazemos
-em planilhas em ferramentas financeiras interativas,
-explorando Python, análise de dados e novas tecnologias.
-
-## Por dentro do FinanceLab
+<img src="assets/screenshots/sobre.png" width="100%" alt="Sobre o FinanceLab: projeto pessoal que une experiência financeira, desenvolvimento de software, Python e análise de dados.">
 
 <table>
 <tr>
