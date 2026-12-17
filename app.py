@@ -392,8 +392,10 @@ elif pagina == "Sobre":
         - Custos financeiros estimados.
         - Ausência de análise individual de risco e liquidez.
         - Regras tributárias sujeitas à revisão.
-        - Cenários tributários de 2027 experimentais,
-          pendentes de confirmação documental.
+        - Transição tributária de 2027 conforme
+          a Lei nº 15.588/2026.
+        - Não contempla todas as normas complementares
+          e situações tributárias especiais.
         """
     )
 

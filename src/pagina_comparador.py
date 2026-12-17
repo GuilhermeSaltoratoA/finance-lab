@@ -285,14 +285,18 @@ def configurar_investimento(indice, indicadores, data_inicial):
 
             st.caption("Custódia B3 considerada no cálculo.")
 
-        # Tributação experimental
+        # Transição tributária
 
         if modalidade in ("LCI", "LCA"):
 
-            st.warning(
-                "Cenário tributário experimental. "
-                "A legislação de 2027 ainda precisa "
-                "de validação documental."
+            st.info(
+                "Tributação conforme a Lei nº 15.588/2026, "
+                "considerando as datas de emissão "
+                "e integralização do título."
+            )
+
+            st.markdown(
+                "[Consultar legislação oficial](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm)"
             )
 
             origem = st.radio(
@@ -491,10 +495,10 @@ def exibir_classificacao(resultado):
                 )
             )
 
-            if item["tributacao_experimental"]:
+            if item["transicao_tributaria"]:
 
                 st.caption(
-                    "Resultado com tributação experimental."
+                    "Resultado sujeito às regras de transição tributária."
                 )
 
     st.caption(
@@ -876,11 +880,12 @@ def pagina_comparador():
 
         return
 
-    if resultado["possui_tributacao_experimental"]:
+    if resultado["possui_transicao_tributaria"]:
 
-        st.warning(
-            "A comparação contém cenários tributários "
-            "experimentais de LCI ou LCA."
+        st.info(
+            "A comparação considera as regras de "
+            "transição tributária de LCI e LCA. "
+            "Consulte as condições de cada título."
         )
 
     exibir_maior_resultado(resultado)

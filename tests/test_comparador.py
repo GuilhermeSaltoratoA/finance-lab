@@ -373,7 +373,7 @@ def test_comparacao_cdbs_com_aportes():
 # ==========================================
 
 @pytest.mark.parametrize("modalidade", ["LCI", "LCA"])
-def test_tributacao_experimental(modalidade):
+def test_transicao_tributaria(modalidade):
 
     resultado = comparar([
         criar_cdb(),
@@ -384,7 +384,7 @@ def test_tributacao_experimental(modalidade):
         }
     ])
 
-    assert resultado["possui_tributacao_experimental"]
+    assert resultado["possui_transicao_tributaria"]
 
     titulo = next(
         item
@@ -392,10 +392,10 @@ def test_tributacao_experimental(modalidade):
         if item["modalidade"] == modalidade
     )
 
-    assert titulo["tributacao_experimental"] is True
+    assert titulo["transicao_tributaria"] is True
 
 
-def test_sem_tributacao_experimental():
+def test_sem_transicao_tributaria():
 
     resultado = comparar([
         criar_cdb("Banco A"),
@@ -403,7 +403,7 @@ def test_sem_tributacao_experimental():
     ])
 
     assert resultado[
-        "possui_tributacao_experimental"
+        "possui_transicao_tributaria"
     ] is False
 
 

@@ -56,6 +56,8 @@ DECRETO_IOF = (
 
 SITE_TESOURO = "https://www.tesourodireto.com.br/"
 
+LEI_TRIBUTACAO_2027 = "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm"
+
 DATA_TRANSICAO = date(2027, 1, 1)
 
 
@@ -523,11 +525,15 @@ def configurar_tributacao(
 
     if modalidade in ["LCI", "LCA"]:
 
-        st.warning(
-            "O regime tributário de 2027 implementado "
-            "neste projeto ainda depende de confirmação "
-            "documental da legislação aplicável. "
-            "Os resultados são cenários educacionais."
+        st.info(
+            "A Lei nº 15.588/2026 estabelece IR de "
+            "5% para os títulos abrangidos pelo novo "
+            "regime a partir de 01/01/2027."
+        )
+
+        st.caption(
+            "Títulos emitidos e integralizados até "
+            "31/12/2026 preservam o regime anterior."
         )
 
         origem_titulo = st.radio(
@@ -591,15 +597,21 @@ def configurar_tributacao(
         configuracao["isento_iof"] = True
 
         st.metric(
-            "IR da aplicação inicial — cenário",
+            "IR da aplicação inicial",
             formatar_percentual(
                 regime["aliquota_fixa"]
             )
         )
 
+        st.caption(regime["descricao"])
+
         st.caption(
-            "Alíquota calculada conforme a premissa "
-            "experimental do motor tributário."
+            "Base legal: " + regime["base_legal"]
+        )
+
+        st.markdown(
+            f"[Consultar legislação oficial]"
+            f"({LEI_TRIBUTACAO_2027})"
         )
 
         data_resgate = adicionar_meses(
@@ -1213,13 +1225,6 @@ def exibir_tabelas(resultado):
                 "regressivo": "Regressivo"
             })
 
-        if resultado.get("modalidade") in ["LCI", "LCA"]:
-
-            df = df.drop(
-                columns=["Base legal"],
-                errors="ignore"
-            )
-
         if resultado.get("modalidade") in MODALIDADES_TESOURO:
 
             df = df.rename(columns={
@@ -1340,10 +1345,23 @@ def exibir_bases_legais(modalidade):
 
         if modalidade in ["LCI", "LCA"]:
 
-            st.warning(
-                "As premissas de transição tributária "
-                "de 2027 precisam de confirmação em "
-                "documentação oficial antes da publicação."
+            st.markdown(
+                f"""
+                **Tributação de LCI e LCA**
+
+                [Lei nº 15.588/2026]({LEI_TRIBUTACAO_2027})
+
+                - Art. 36: alíquota de 5% de IR.
+                - Art. 38: preservação do regime anterior.
+                - Art. 40, IV: efeitos a partir de 01/01/2027.
+                - Aportes futuros considerados novas emissões.
+                """
+            )
+
+            st.caption(
+                "Modelo simplificado para pessoas físicas. "
+                "Não contempla todas as situações especiais "
+                "ou normas complementares."
             )
 
         if modalidade in MODALIDADES_TESOURO:

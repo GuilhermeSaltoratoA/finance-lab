@@ -331,8 +331,8 @@ def simular_investimento(
         }
 
         # LCI e LCA:
-        # Cenário tributário experimental.
-        # Não representa validação legal.
+        # Regra de transição tributária de 2027.
+        # Lei nº 15.588/2026, arts. 36, 38 e 40.
 
         if modalidade in ("LCI", "LCA"):
 
@@ -416,7 +416,7 @@ def simular_investimento(
         else 0.0
     )
 
-    resultado["tributacao_experimental"] = (
+    resultado["transicao_tributaria"] = (
         modalidade in ("LCI", "LCA")
     )
 
@@ -528,8 +528,8 @@ def classificar_investimentos(resultados):
                 maior_patrimonio - patrimonio
             ),
 
-            "tributacao_experimental": resultado[
-                "tributacao_experimental"
+            "transicao_tributaria": resultado[
+                "transicao_tributaria"
             ]
         })
 
@@ -666,8 +666,8 @@ def comparar_investimentos(
         resultados
     )
 
-    possui_tributacao_experimental = any(
-        resultado["tributacao_experimental"]
+    possui_transicao_tributaria = any(
+        resultado["transicao_tributaria"]
         for resultado in resultados
     )
 
@@ -710,7 +710,7 @@ def comparar_investimentos(
 
         "resultados": resultados,
 
-        "possui_tributacao_experimental": (
-            possui_tributacao_experimental
+        "possui_transicao_tributaria": (
+            possui_transicao_tributaria
         )
     }
