@@ -13,11 +13,13 @@
 
 [![Experimentar aplicação](https://img.shields.io/badge/Experimentar%20aplicação-C5F36B?style=for-the-badge&logo=streamlit&logoColor=101713)](https://finance-lab-rfjx9wml5vz2hstfv2ttpk.streamlit.app/)
 
+<br><br>
+
+<img src="assets/screenshots/sobre.png" alt="Sobre o FinanceLab" width="100%">
+
 </div>
 
-## Sobre
-
-<img src="assets/screenshots/sobre.png" width="100%" alt="Sobre o FinanceLab: projeto pessoal que une experiência financeira, desenvolvimento de software, Python e análise de dados.">
+## Por dentro do FinanceLab
 
 <table>
 <tr>
@@ -78,23 +80,35 @@
 </tr>
 </table>
 
-<details>
-<summary><b>Modalidades de investimento</b></summary>
+<div align="center">
+
+<img src="assets/screenshots/modalidades.png" alt="Modalidades de investimento" width="100%">
+
+<br><br>
+
+<img src="assets/screenshots/arquitetura.png" alt="Arquitetura do projeto" width="100%">
 
 <br>
 
-<img src="assets/screenshots/modalidades.png" alt="CDB pós-fixado, CDB prefixado, CDB IPCA+, LCI, LCA e personalizado" width="100%">
+<a href="https://dadosabertos.bcb.gov.br/">
+<sub>Portal de Dados Abertos do Banco Central</sub>
+</a>
 
-</details>
+<br><br>
 
-## Desenvolvimento
+<img src="assets/screenshots/roadmap.png" alt="Roadmap de desenvolvimento" width="100%">
 
-<details>
-<summary><b>Executar localmente</b></summary>
+<br><br>
 
-<br>
+<img src="assets/screenshots/limitacoes.png" alt="Limitações das simulações financeiras" width="100%">
 
-Com Git e uv instalados, execute:
+</div>
+
+---
+
+## Executar localmente
+
+Com Git e uv instalados:
 
 ```bash
 git clone https://github.com/GuilhermeSaltoratoA/finance-lab.git
@@ -106,42 +120,11 @@ uv run streamlit run app.py
 
 Acesse [localhost:8501](http://localhost:8501).
 
-</details>
-
-<details>
-<summary><b>Arquitetura do projeto</b></summary>
-
-<br>
-
-<img src="assets/screenshots/arquitetura.png" alt="Estrutura modular e arquitetura do FinanceLab" width="100%">
-
-<br>
-
-[Portal de Dados Abertos do Banco Central](https://dadosabertos.bcb.gov.br/)
-
-</details>
-
-<details>
-<summary><b>Roadmap de desenvolvimento</b></summary>
-
-<br>
-
-<img src="assets/screenshots/roadmap.png" alt="Funcionalidades implementadas e próximas etapas do FinanceLab" width="100%">
-
-</details>
-
-<details>
-<summary><b>Limitações das simulações</b></summary>
-
-<br>
-
-<img src="assets/screenshots/limitacoes.png" alt="Finalidade educacional, premissas simplificadas, regras tributárias em validação e ausência de garantia de rentabilidade" width="100%">
-
-</details>
-
-## Stack tecnológica
+---
 
 <div align="center">
+
+<br>
 
 <img src="https://cdn.simpleicons.org/python/C5F36B" width="32" height="32" alt="Python" title="Python">
 &nbsp;&nbsp;&nbsp;
@@ -158,8 +141,6 @@ Acesse [localhost:8501](http://localhost:8501).
 <img src="https://cdn.simpleicons.org/github/C5F36B" width="32" height="32" alt="GitHub" title="GitHub">
 
 <br><br>
-
-<sub>Python · Streamlit · Pandas · Plotly · uv · Git · GitHub</sub>
 
 </div>
 
