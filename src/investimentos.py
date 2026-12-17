@@ -1,3 +1,4 @@
+
 from datetime import date
 
 import pandas as pd
@@ -5,6 +6,7 @@ import plotly.express as px
 import streamlit as st
 
 from src.formatacao import formatar_moeda
+from src.mercado import carregar_indicadores, formatar_referencia
 from src.renda_fixa import (
     calcular_prefixado,
     calcular_pos_fixado,
@@ -45,10 +47,82 @@ def formatar_percentual(valor):
     return f"{valor:.2f}%".replace(".", ",")
 
 
+def selecionar_taxa_indicador(chave, modalidade):
+
+    nome = chave.upper()
+
+    origem = st.radio(
+        "Origem da taxa",
+        [
+            "Banco Central — automática",
+            "Taxa personalizada"
+        ],
+        key=f"origem_{modalidade}"
+    )
+
+    if origem == "Banco Central — automática":
+
+        if st.button(
+            "Atualizar indicador",
+            key=f"atualizar_{modalidade}"
+        ):
+            carregar_indicadores.clear()
+
+        with st.spinner("Consultando Banco Central..."):
+            indicadores, _ = carregar_indicadores()
+
+        indicador = indicadores[chave]
+
+        if (
+            indicador["disponivel"]
+            and indicador["valor"] is not None
+        ):
+
+            valor = indicador["valor"]
+
+            st.metric(
+                "CDI anualizado"
+                if chave == "cdi"
+                else "IPCA em 12 meses",
+                formatar_percentual(valor)
+            )
+
+            st.caption(
+                "Fonte: Banco Central — SGS | Referência: "
+                + formatar_referencia(
+                    indicador["data"],
+                    chave
+                )
+            )
+
+            st.caption(
+                "Taxa observada utilizada como premissa constante, "
+                "não como previsão de rentabilidade futura."
+            )
+
+            return valor
+
+        st.warning(
+            f"{nome} indisponível. "
+            "Informe uma projeção manual abaixo."
+        )
+
+    return st.number_input(
+        f"{nome} anual estimado (%)",
+        min_value=0.0 if chave == "cdi" else -10.0,
+        max_value=100.0,
+        value=12.0 if chave == "cdi" else 4.5,
+        step=0.1,
+        key=f"taxa_manual_{modalidade}"
+    )
+
+
 def exibir_resultado(resultado, modalidade, meses):
+
     st.html(
         f"""
         <div class="balance-card">
+
             <div class="balance-label">
                 Patrimônio líquido projetado
             </div>
@@ -62,6 +136,7 @@ def exibir_resultado(resultado, modalidade, meses):
             </div>
 
             <div class="balance-details">
+
                 <div>
                     <small>Total investido</small>
                     <strong>
@@ -75,13 +150,16 @@ def exibir_resultado(resultado, modalidade, meses):
                         {formatar_moeda(resultado["rendimento_liquido"])}
                     </strong>
                 </div>
+
             </div>
+
         </div>
         """
     )
 
 
 def exibir_grafico(resultado):
+
     df = pd.DataFrame(resultado["historico"])
 
     fig = px.line(
@@ -111,7 +189,12 @@ def exibir_grafico(resultado):
         legend_title_text="",
         height=380,
         separators=",.",
-        margin=dict(l=10, r=10, t=20, b=10),
+        margin=dict(
+            l=10,
+            r=10,
+            t=20,
+            b=10
+        ),
         legend=dict(
             orientation="h",
             y=1.12,
@@ -134,14 +217,19 @@ def exibir_grafico(resultado):
         title=None
     )
 
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(
+        fig,
+        width="stretch"
+    )
 
 
 def exibir_tabelas(resultado):
 
     with st.expander("Evolução mensal"):
 
-        df = pd.DataFrame(resultado["historico"])
+        df = pd.DataFrame(
+            resultado["historico"]
+        )
 
         colunas = [
             "Mês",
@@ -161,6 +249,7 @@ def exibir_tabelas(resultado):
         ).dt.strftime("%d/%m/%Y")
 
         for coluna in colunas[2:]:
+
             df[coluna] = df[coluna].apply(
                 formatar_moeda
             )
@@ -178,13 +267,16 @@ def exibir_tabelas(resultado):
         )
 
         if df.empty:
+
             st.info("Nenhuma aplicação realizada.")
+
             return
 
         for coluna in [
             "Data da aplicação",
             "Data do resgate"
         ]:
+
             df[coluna] = pd.to_datetime(
                 df[coluna]
             ).dt.strftime("%d/%m/%Y")
@@ -196,6 +288,7 @@ def exibir_tabelas(resultado):
             "IOF",
             "Rendimento líquido"
         ]:
+
             df[coluna] = df[coluna].apply(
                 formatar_moeda
             )
@@ -261,16 +354,16 @@ def pagina_investimentos():
             )
 
             st.divider()
+
             st.subheader("Rentabilidade")
+
+            # Investimentos vinculados ao CDI
 
             if produto["indexador"] == "CDI":
 
-                cdi = st.number_input(
-                    "CDI anual estimado (%)",
-                    min_value=0.0,
-                    max_value=100.0,
-                    value=12.0,
-                    step=0.1
+                cdi = selecionar_taxa_indicador(
+                    "cdi",
+                    modalidade
                 )
 
                 percentual_cdi = st.number_input(
@@ -286,14 +379,13 @@ def pagina_investimentos():
                     percentual_cdi
                 )
 
+            # Investimentos vinculados ao IPCA
+
             elif produto["indexador"] == "IPCA":
 
-                ipca = st.number_input(
-                    "IPCA anual estimado (%)",
-                    min_value=-10.0,
-                    max_value=100.0,
-                    value=4.5,
-                    step=0.1
+                ipca = selecionar_taxa_indicador(
+                    "ipca",
+                    modalidade
                 )
 
                 taxa_real = st.number_input(
@@ -309,6 +401,8 @@ def pagina_investimentos():
                     taxa_real
                 )
 
+            # Investimentos prefixados e personalizados
+
             else:
 
                 taxa = st.number_input(
@@ -319,7 +413,9 @@ def pagina_investimentos():
                     step=0.1
                 )
 
-                taxa_anual = calcular_prefixado(taxa)
+                taxa_anual = calcular_prefixado(
+                    taxa
+                )
 
             st.metric(
                 "Rentabilidade bruta anual",
@@ -327,6 +423,7 @@ def pagina_investimentos():
             )
 
             st.divider()
+
             st.subheader("Tributação")
 
             isento_ir = st.checkbox(
@@ -384,12 +481,16 @@ def pagina_investimentos():
 
         col3.metric(
             "Imposto de Renda",
-            formatar_moeda(resultado["total_ir"])
+            formatar_moeda(
+                resultado["total_ir"]
+            )
         )
 
         col4.metric(
             "IOF",
-            formatar_moeda(resultado["total_iof"])
+            formatar_moeda(
+                resultado["total_iof"]
+            )
         )
 
         st.subheader("Evolução patrimonial")
@@ -400,7 +501,9 @@ def pagina_investimentos():
 
     st.write(
         "Data estimada de resgate:",
-        resultado["data_resgate"].strftime("%d/%m/%Y")
+        resultado["data_resgate"].strftime(
+            "%d/%m/%Y"
+        )
     )
 
     exibir_tabelas(resultado)
