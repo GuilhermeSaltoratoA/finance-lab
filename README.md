@@ -8,6 +8,7 @@
 ![Python](https://img.shields.io/badge/Python-3.13-21262D?style=flat-square)
 ![Licença](https://img.shields.io/badge/Licença-MIT-21262D?style=flat-square)
 [![Release](https://img.shields.io/github/v/release/GuilhermeSaltoratoA/finance-lab?include_prereleases&style=flat-square&color=21262D)](https://github.com/GuilhermeSaltoratoA/finance-lab/releases)
+[![FinanceLab CI](https://github.com/GuilhermeSaltoratoA/finance-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/GuilhermeSaltoratoA/finance-lab/actions/workflows/ci.yml)
 
 <br>
 
