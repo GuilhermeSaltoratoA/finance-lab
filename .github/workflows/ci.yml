@@ -1,0 +1,66 @@
+
+name: FinanceLab CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: financelab-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  testes:
+
+    name: Validação financeira
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Obter código do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Configurar Python 3.13
+        run: uv python install 3.13
+
+      - name: Instalar dependências
+        run: uv sync --locked
+
+      - name: Validar sintaxe dos arquivos Python
+        run: uv run --locked python -m compileall -q app.py src tests
+
+      - name: Executar testes financeiros
+        run: |
+          uv run --locked pytest -v \
+            --cov=src.calculos \
+            --cov=src.renda_fixa \
+            --cov=src.tributacao \
+            --cov-report=term-missing \
+            --cov-report=html \
+            --cov-report=xml \
+            --cov-fail-under=95 \
+            --junitxml=resultado-testes.xml
+
+      - name: Publicar relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-cobertura
+          path: |
+            htmlcov/
+            coverage.xml
+            resultado-testes.xml
+          retention-days: 30
