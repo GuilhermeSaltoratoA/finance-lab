@@ -6,10 +6,12 @@ import plotly.express as px
 import streamlit as st
 
 from src.formatacao import formatar_moeda
+
 from src.mercado import (
     carregar_indicadores,
     formatar_referencia
 )
+
 from src.renda_fixa import (
     calcular_prefixado,
     calcular_pos_fixado,
@@ -17,11 +19,22 @@ from src.renda_fixa import (
     simular_renda_fixa,
     adicionar_meses
 )
+
 from src.tributacao import identificar_regime_ir
+
+from src.tesouro_direto import (
+    MODALIDADES_TESOURO,
+    TAXA_CUSTODIA_B3,
+    LIMITE_ISENCAO_SELIC,
+    calcular_tesouro_selic,
+    calcular_tesouro_prefixado,
+    calcular_tesouro_ipca,
+    simular_tesouro_direto
+)
 
 
 # ==========================================
-# BASES LEGAIS
+# REFERÊNCIAS
 # ==========================================
 
 LEI_IR = (
@@ -29,15 +42,12 @@ LEI_IR = (
     "_ato2004-2006/2004/lei/l11033compilado.htm"
 )
 
-LEI_2027 = (
-    "https://www.planalto.gov.br/ccivil_03/"
-    "_ato2023-2026/2026/lei/l15588.htm"
-)
-
 DECRETO_IOF = (
     "https://www.planalto.gov.br/ccivil_03/"
     "_ato2007-2010/2007/decreto/d6306compilado.htm"
 )
+
+SITE_TESOURO = "https://www.tesourodireto.com.br/"
 
 DATA_TRANSICAO = date(2027, 1, 1)
 
@@ -78,6 +88,27 @@ MODALIDADES = {
         ),
         "indexador": "CDI"
     },
+    "Tesouro Selic": {
+        "descricao": (
+            "Título público federal com rentabilidade "
+            "vinculada à taxa Selic."
+        ),
+        "indexador": "Selic"
+    },
+    "Tesouro Prefixado": {
+        "descricao": (
+            "Título público federal com rentabilidade "
+            "prefixada contratada na aplicação."
+        ),
+        "indexador": "Prefixado"
+    },
+    "Tesouro IPCA+": {
+        "descricao": (
+            "Título público federal com rentabilidade "
+            "vinculada à inflação e a uma taxa real."
+        ),
+        "indexador": "IPCA"
+    },
     "Personalizado": {
         "descricao": (
             "Simulação com rentabilidade e tributação "
@@ -103,7 +134,28 @@ def formatar_percentual(valor):
 
 def selecionar_taxa_indicador(chave, modalidade):
 
-    nome = chave.upper()
+    configuracoes = {
+        "cdi": {
+            "nome": "CDI",
+            "titulo": "CDI anualizado",
+            "padrao": 12.0,
+            "minimo": 0.0
+        },
+        "ipca": {
+            "nome": "IPCA",
+            "titulo": "IPCA em 12 meses",
+            "padrao": 4.5,
+            "minimo": -10.0
+        },
+        "selic": {
+            "nome": "Selic",
+            "titulo": "Meta Selic anual",
+            "padrao": 12.0,
+            "minimo": 0.0
+        }
+    }
+
+    config = configuracoes[chave]
 
     origem = st.radio(
         "Origem da taxa",
@@ -136,9 +188,7 @@ def selecionar_taxa_indicador(chave, modalidade):
             valor = indicador["valor"]
 
             st.metric(
-                "CDI anualizado"
-                if chave == "cdi"
-                else "IPCA em 12 meses",
+                config["titulo"],
                 formatar_percentual(valor)
             )
 
@@ -159,18 +209,180 @@ def selecionar_taxa_indicador(chave, modalidade):
             return valor
 
         st.warning(
-            f"{nome} indisponível. "
+            f"{config['nome']} indisponível. "
             "Informe uma projeção manual abaixo."
         )
 
     return st.number_input(
-        f"{nome} anual estimado (%)",
-        min_value=0.0 if chave == "cdi" else -10.0,
+        f"{config['nome']} anual estimado (%)",
+        min_value=config["minimo"],
         max_value=100.0,
-        value=12.0 if chave == "cdi" else 4.5,
+        value=config["padrao"],
         step=0.1,
         key=f"taxa_manual_{modalidade}"
     )
+
+
+# ==========================================
+# CONFIGURAÇÃO DA RENTABILIDADE
+# ==========================================
+
+def configurar_rentabilidade(modalidade):
+
+    st.subheader("Rentabilidade")
+
+    produto = MODALIDADES[modalidade]
+
+    # Tesouro Selic
+
+    if modalidade == "Tesouro Selic":
+
+        selic = selecionar_taxa_indicador(
+            "selic",
+            modalidade
+        )
+
+        taxa_adicional = st.number_input(
+            "Taxa adicional anual (%)",
+            min_value=-5.0,
+            max_value=10.0,
+            value=0.0,
+            step=0.01,
+            format="%.2f",
+            key="adicional_tesouro_selic"
+        )
+
+        st.caption(
+            "Informe o adicional ou deságio do título. "
+            "A meta Selic é utilizada como aproximação "
+            "da rentabilidade futura."
+        )
+
+        taxa_anual = calcular_tesouro_selic(
+            selic,
+            taxa_adicional
+        )
+
+    # Investimentos vinculados ao CDI
+
+    elif produto["indexador"] == "CDI":
+
+        cdi = selecionar_taxa_indicador(
+            "cdi",
+            modalidade
+        )
+
+        percentual_cdi = st.number_input(
+            "Percentual do CDI (%)",
+            min_value=0.0,
+            max_value=300.0,
+            value=100.0,
+            step=5.0,
+            key=f"percentual_cdi_{modalidade}"
+        )
+
+        taxa_anual = calcular_pos_fixado(
+            cdi,
+            percentual_cdi
+        )
+
+    # Investimentos vinculados ao IPCA
+
+    elif produto["indexador"] == "IPCA":
+
+        ipca = selecionar_taxa_indicador(
+            "ipca",
+            modalidade
+        )
+
+        taxa_real = st.number_input(
+            "Taxa real anual (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=6.0,
+            step=0.1,
+            key=f"taxa_real_{modalidade}"
+        )
+
+        if modalidade == "Tesouro IPCA+":
+
+            taxa_anual = calcular_tesouro_ipca(
+                ipca,
+                taxa_real
+            )
+
+        else:
+
+            taxa_anual = calcular_hibrido(
+                ipca,
+                taxa_real
+            )
+
+    # Investimentos prefixados
+
+    else:
+
+        taxa = st.number_input(
+            "Taxa anual (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=12.0,
+            step=0.1,
+            key=f"taxa_prefixada_{modalidade}"
+        )
+
+        if modalidade == "Tesouro Prefixado":
+
+            taxa_anual = calcular_tesouro_prefixado(
+                taxa
+            )
+
+        else:
+
+            taxa_anual = calcular_prefixado(
+                taxa
+            )
+
+    st.metric(
+        "Rentabilidade bruta anual",
+        formatar_percentual(taxa_anual)
+    )
+
+    return taxa_anual
+
+
+# ==========================================
+# TABELA REGRESSIVA DE IMPOSTO DE RENDA
+# ==========================================
+
+def exibir_tabela_ir():
+
+    with st.expander("Tabela regressiva de IR"):
+
+        tabela = pd.DataFrame({
+            "Prazo": [
+                "Até 180 dias",
+                "181 a 360 dias",
+                "361 a 720 dias",
+                "Acima de 720 dias"
+            ],
+            "Alíquota": [
+                "22,5%",
+                "20,0%",
+                "17,5%",
+                "15,0%"
+            ]
+        })
+
+        st.dataframe(
+            tabela,
+            hide_index=True,
+            width="stretch"
+        )
+
+        st.markdown(
+            f"[Lei nº 11.033/2004]({LEI_IR})"
+        )
 
 
 # ==========================================
@@ -195,15 +407,15 @@ def configurar_tributacao(
         "data_integralizacao": None
     }
 
-    # ======================================
-    # LCI E LCA
-    # ======================================
+    # LCI e LCA
 
     if modalidade in ["LCI", "LCA"]:
 
-        st.caption(
-            "Regime tributário identificado automaticamente "
-            "para investidores pessoas físicas."
+        st.warning(
+            "O regime tributário de 2027 implementado "
+            "neste projeto ainda depende de confirmação "
+            "documental da legislação aplicável. "
+            "Os resultados são cenários educacionais."
         )
 
         origem_titulo = st.radio(
@@ -244,11 +456,6 @@ def configurar_tributacao(
                 key=f"integralizacao_{modalidade}"
             )
 
-            st.caption(
-                "Informe as datas originais do título, "
-                "não apenas a data da sua aquisição."
-            )
-
         try:
 
             regime = identificar_regime_ir(
@@ -269,39 +476,18 @@ def configurar_tributacao(
             data_integralizacao
         )
 
-        # Premissa simplificada de IOF para LCI e LCA.
-
         configuracao["isento_iof"] = True
 
-        if regime["regime"] == "isento":
-
-            st.metric(
-                "IR da aplicação inicial",
-                "0,00%"
+        st.metric(
+            "IR da aplicação inicial — cenário",
+            formatar_percentual(
+                regime["aliquota_fixa"]
             )
+        )
 
-            st.success(
-                "Título enquadrado no regime anterior."
-            )
-
-        else:
-
-            st.metric(
-                "IR da aplicação inicial",
-                formatar_percentual(
-                    regime["aliquota_fixa"]
-                )
-            )
-
-            st.info(
-                "Título enquadrado no novo regime "
-                "tributário de 2027."
-            )
-
-        st.caption(regime["descricao"])
-
-        st.markdown(
-            f"[{regime['base_legal']}]({LEI_2027})"
+        st.caption(
+            "Alíquota calculada conforme a premissa "
+            "experimental do motor tributário."
         )
 
         data_resgate = adicionar_meses(
@@ -316,26 +502,27 @@ def configurar_tributacao(
 
             st.info(
                 "Os aportes mensais são considerados "
-                "novas emissões. Cada aplicação terá "
-                "seu próprio regime tributário."
+                "novas emissões e possuem tributação "
+                "individual no cenário simulado."
             )
 
         st.caption(
-            "IOF: considerado zero nesta simulação. "
+            "IOF considerado zero nesta simulação. "
             "Não são modeladas operações excepcionais "
             "de resgate antecipado."
         )
 
         st.caption(
-            "A simulação não verifica os prazos mínimos "
-            "de vencimento, carência ou liquidez do título."
+            "Não são verificados os prazos mínimos "
+            "de vencimento, carência ou liquidez."
         )
 
-    # ======================================
-    # CDB
-    # ======================================
+    # CDB e Tesouro Direto
 
-    elif modalidade.startswith("CDB"):
+    elif (
+        modalidade.startswith("CDB")
+        or modalidade in MODALIDADES_TESOURO
+    ):
 
         st.metric(
             "Regime de Imposto de Renda",
@@ -347,32 +534,7 @@ def configurar_tributacao(
             "o prazo de cada aplicação."
         )
 
-        with st.expander("Tabela regressiva de IR"):
-
-            tabela = pd.DataFrame({
-                "Prazo": [
-                    "Até 180 dias",
-                    "181 a 360 dias",
-                    "361 a 720 dias",
-                    "Acima de 720 dias"
-                ],
-                "Alíquota": [
-                    "22,5%",
-                    "20,0%",
-                    "17,5%",
-                    "15,0%"
-                ]
-            })
-
-            st.dataframe(
-                tabela,
-                hide_index=True,
-                width="stretch"
-            )
-
-            st.markdown(
-                f"[Lei nº 11.033/2004]({LEI_IR})"
-            )
+        exibir_tabela_ir()
 
         st.caption(
             "IOF regressivo sobre os rendimentos "
@@ -383,16 +545,9 @@ def configurar_tributacao(
             f"[Decreto nº 6.306/2007]({DECRETO_IOF})"
         )
 
-    # ======================================
-    # INVESTIMENTO PERSONALIZADO
-    # ======================================
+    # Investimento personalizado
 
     else:
-
-        st.caption(
-            "Configure as premissas tributárias "
-            "da sua simulação."
-        )
 
         regime_personalizado = st.selectbox(
             "Regime de Imposto de Renda",
@@ -434,6 +589,79 @@ def configurar_tributacao(
         )
 
     return configuracao
+
+
+# ==========================================
+# CUSTOS DO TESOURO DIRETO
+# ==========================================
+
+def configurar_custos_tesouro(modalidade):
+
+    st.subheader("Custos e taxas")
+
+    st.metric(
+        "Custódia B3 — taxa de referência",
+        formatar_percentual(TAXA_CUSTODIA_B3) + " a.a."
+    )
+
+    taxa_administrativa = st.number_input(
+        "Taxa administrativa anual (%)",
+        min_value=0.0,
+        max_value=10.0,
+        value=0.0,
+        step=0.05,
+        format="%.2f",
+        key=f"administracao_{modalidade}"
+    )
+
+    st.caption(
+        "Informe a taxa cobrada pela sua instituição "
+        "financeira, caso exista."
+    )
+
+    saldo_selic_externo = 0.0
+
+    if modalidade == "Tesouro Selic":
+
+        saldo_selic_externo = st.number_input(
+            "Saldo de Tesouro Selic em outras instituições (R$)",
+            min_value=0.0,
+            value=0.0,
+            step=500.0,
+            key="saldo_selic_externo"
+        )
+
+        limite_disponivel = max(
+            0.0,
+            LIMITE_ISENCAO_SELIC
+            - saldo_selic_externo
+        )
+
+        st.metric(
+            "Limite de isenção disponível",
+            formatar_moeda(limite_disponivel)
+        )
+
+        st.caption(
+            "O modelo considera a isenção de custódia "
+            "sobre os primeiros R$ 10 mil em Tesouro Selic "
+            "por CPF, mantendo constante o saldo externo."
+        )
+
+    st.caption(
+        "Custos estimados proporcionalmente aos dias "
+        "corridos, com base no patrimônio médio mensal."
+    )
+
+    st.markdown(
+        f"[Consultar regras do Tesouro Direto]({SITE_TESOURO})"
+    )
+
+    return {
+        "taxa_custodia": TAXA_CUSTODIA_B3,
+        "taxa_administrativa": taxa_administrativa,
+        "saldo_selic_externo": saldo_selic_externo
+    }
 
 
 # ==========================================
@@ -509,7 +737,7 @@ def exibir_resumo_tributario(resultado):
     )
 
     st.caption(
-        f"Regimes tributários aplicados: {descricao}"
+        f"Regimes tributários simulados: {descricao}"
     )
 
     if len(regimes) > 1:
@@ -518,6 +746,70 @@ def exibir_resumo_tributario(resultado):
             "A simulação contém aplicações com regimes "
             "tributários diferentes. Consulte o "
             "detalhamento por aporte."
+        )
+
+
+# ==========================================
+# MÉTRICAS FINANCEIRAS
+# ==========================================
+
+def exibir_metricas(resultado, modalidade):
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Patrimônio bruto",
+        formatar_moeda(
+            resultado["patrimonio_bruto"]
+        )
+    )
+
+    col2.metric(
+        "Rendimento bruto",
+        formatar_moeda(
+            resultado["rendimento_bruto"]
+        )
+    )
+
+    col3, col4 = st.columns(2)
+
+    col3.metric(
+        "Imposto de Renda",
+        formatar_moeda(
+            resultado["total_ir"]
+        )
+    )
+
+    col4.metric(
+        "IOF",
+        formatar_moeda(
+            resultado["total_iof"]
+        )
+    )
+
+    if modalidade in MODALIDADES_TESOURO:
+
+        col5, col6 = st.columns(2)
+
+        col5.metric(
+            "Custódia B3 estimada",
+            formatar_moeda(
+                resultado["total_custodia"]
+            )
+        )
+
+        col6.metric(
+            "Taxa administrativa",
+            formatar_moeda(
+                resultado["total_administracao"]
+            )
+        )
+
+        st.metric(
+            "Total de impostos e custos",
+            formatar_moeda(
+                resultado["total_descontos"]
+            )
         )
 
 
@@ -593,6 +885,111 @@ def exibir_grafico(resultado):
 
 
 # ==========================================
+# COMPOSIÇÃO DOS RENDIMENTOS
+# ==========================================
+
+def exibir_composicao_rendimentos(resultado):
+
+    rendimento = resultado["rendimento_liquido"]
+
+    if (
+        resultado["rendimento_bruto"] <= 0
+        or rendimento < 0
+    ):
+
+        return
+
+    componentes = {
+        "Rendimento líquido": rendimento,
+        "Imposto de Renda": resultado["total_ir"],
+        "IOF": resultado["total_iof"],
+        "Custódia B3": resultado.get(
+            "total_custodia",
+            0
+        ),
+        "Taxa administrativa": resultado.get(
+            "total_administracao",
+            0
+        )
+    }
+
+    df = pd.DataFrame([
+        {
+            "Componente": nome,
+            "Valor": valor
+        }
+        for nome, valor in componentes.items()
+        if valor > 0
+    ])
+
+    if df.empty:
+        return
+
+    st.subheader("Composição dos rendimentos")
+
+    fig = px.pie(
+        df,
+        names="Componente",
+        values="Valor",
+        hole=0.72,
+        color="Componente",
+        color_discrete_map={
+            "Rendimento líquido": "#C5F36B",
+            "Imposto de Renda": "#60A5FA",
+            "IOF": "#F87171",
+            "Custódia B3": "#EAB308",
+            "Taxa administrativa": "#A78BFA"
+        }
+    )
+
+    fig.update_traces(
+        textinfo="percent",
+        hovertemplate=(
+            "%{label}<br>"
+            "R$ %{value:,.2f}<br>"
+            "%{percent}"
+            "<extra></extra>"
+        )
+    )
+
+    fig.update_layout(
+        paper_bgcolor="#101713",
+        plot_bgcolor="#101713",
+        font_color="#A5B5A9",
+        height=320,
+        separators=",.",
+        margin=dict(
+            l=10,
+            r=10,
+            t=10,
+            b=10
+        ),
+        legend=dict(
+            orientation="h",
+            y=-0.1,
+            x=0
+        ),
+        annotations=[
+            dict(
+                text="Rendimentos",
+                x=0.5,
+                y=0.5,
+                font=dict(
+                    size=14,
+                    color="#A5B5A9"
+                ),
+                showarrow=False
+            )
+        ]
+    )
+
+    st.plotly_chart(
+        fig,
+        width="stretch"
+    )
+
+
+# ==========================================
 # TABELAS DE DETALHAMENTO
 # ==========================================
 
@@ -614,6 +1011,18 @@ def exibir_tabelas(resultado):
             "IR",
             "IOF"
         ]
+
+        colunas_custos = [
+            "Custódia B3",
+            "Taxa administrativa",
+            "Total de custos"
+        ]
+
+        for coluna in colunas_custos:
+
+            if coluna in df.columns:
+
+                colunas.append(coluna)
 
         df = df[colunas].copy()
 
@@ -682,6 +1091,21 @@ def exibir_tabelas(resultado):
                 "regressivo": "Regressivo"
             })
 
+        if resultado.get("modalidade") in ["LCI", "LCA"]:
+
+            df = df.drop(
+                columns=["Base legal"],
+                errors="ignore"
+            )
+
+        if "total_custos" in resultado:
+
+            df = df.rename(columns={
+                "Rendimento líquido": (
+                    "Rendimento após impostos, antes dos custos"
+                )
+            })
+
         st.dataframe(
             df,
             hide_index=True,
@@ -689,17 +1113,60 @@ def exibir_tabelas(resultado):
         )
 
         st.caption(
-            "Os impostos apresentados correspondem "
-            "à estimativa de tributação no resgate "
-            "final de cada aplicação."
+            "Estimativa da tributação individual "
+            "no resgate final de cada aplicação."
         )
+
+        if "total_custos" in resultado:
+
+            st.caption(
+                "Os custos de custódia e administração "
+                "são consolidados no patrimônio total "
+                "e não distribuídos individualmente "
+                "entre os aportes."
+            )
+
+    if "total_custos" in resultado:
+
+        with st.expander("Detalhamento dos custos"):
+
+            tabela = pd.DataFrame({
+                "Descrição": [
+                    "Custódia B3",
+                    "Taxa administrativa",
+                    "Total de custos",
+                    "Impostos",
+                    "Total de descontos"
+                ],
+                "Valor": [
+                    resultado["total_custodia"],
+                    resultado["total_administracao"],
+                    resultado["total_custos"],
+                    resultado["total_impostos"],
+                    resultado["total_descontos"]
+                ]
+            })
+
+            tabela["Valor"] = tabela["Valor"].apply(
+                formatar_moeda
+            )
+
+            st.dataframe(
+                tabela,
+                hide_index=True,
+                width="stretch"
+            )
+
+            st.caption(
+                resultado["metodologia_custos"]
+            )
 
 
 # ==========================================
 # BASES LEGAIS E LIMITAÇÕES
 # ==========================================
 
-def exibir_bases_legais():
+def exibir_bases_legais(modalidade):
 
     with st.expander("Legislação e premissas tributárias"):
 
@@ -712,27 +1179,37 @@ def exibir_bases_legais():
             **IOF sobre aplicações financeiras**
 
             [Decreto nº 6.306/2007]({DECRETO_IOF})
-
-            **Tributação de LCI e LCA a partir de 2027**
-
-            [Lei nº 15.588/2026]({LEI_2027})
-
-            - Art. 36: alíquota de IR de 5%.
-            - Art. 38: regras de transição.
-            - Art. 40: início da produção de efeitos.
             """
         )
 
-        st.caption(
-            "Referências consultadas em 17/12/2026."
-        )
+        if modalidade in ["LCI", "LCA"]:
+
+            st.warning(
+                "As premissas de transição tributária "
+                "de 2027 precisam de confirmação em "
+                "documentação oficial antes da publicação."
+            )
+
+        if modalidade in MODALIDADES_TESOURO:
+
+            st.markdown(
+                f"""
+                **Tesouro Direto**
+
+                [Portal oficial do Tesouro Direto]({SITE_TESOURO})
+
+                - Rentabilidade projetada com taxas constantes.
+                - Custódia estimada sobre o patrimônio médio.
+                - Taxa administrativa configurável.
+                - Sem pagamento de juros semestrais.
+                - Sem marcação a mercado.
+                """
+            )
 
         st.warning(
             "O FinanceLab possui finalidade educacional. "
-            "As regras tributárias são representadas "
-            "por um modelo simplificado e não substituem "
-            "a análise das condições contratuais "
-            "ou a orientação profissional."
+            "As regras tributárias e financeiras são "
+            "representadas por modelos simplificados."
         )
 
 
@@ -756,9 +1233,24 @@ def pagina_investimentos():
 
     produto = MODALIDADES[modalidade]
 
+    eh_tesouro = (
+        modalidade in MODALIDADES_TESOURO
+    )
+
     st.info(produto["descricao"])
 
+    if eh_tesouro:
+
+        st.caption(
+            "Projeção de títulos sem juros semestrais. "
+            "O resgate antecipado pode apresentar "
+            "resultados diferentes devido à marcação "
+            "a mercado."
+        )
+
     esquerda, direita = st.columns([1, 2])
+
+    configuracao_custos = {}
 
     with esquerda:
 
@@ -795,72 +1287,17 @@ def pagina_investimentos():
 
             st.divider()
 
-            st.subheader("Rentabilidade")
+            try:
 
-            # Investimentos vinculados ao CDI
-
-            if produto["indexador"] == "CDI":
-
-                cdi = selecionar_taxa_indicador(
-                    "cdi",
+                taxa_anual = configurar_rentabilidade(
                     modalidade
                 )
 
-                percentual_cdi = st.number_input(
-                    "Percentual do CDI (%)",
-                    min_value=0.0,
-                    max_value=300.0,
-                    value=100.0,
-                    step=5.0
-                )
+            except ValueError as erro:
 
-                taxa_anual = calcular_pos_fixado(
-                    cdi,
-                    percentual_cdi
-                )
+                st.error(str(erro))
 
-            # Investimentos vinculados ao IPCA
-
-            elif produto["indexador"] == "IPCA":
-
-                ipca = selecionar_taxa_indicador(
-                    "ipca",
-                    modalidade
-                )
-
-                taxa_real = st.number_input(
-                    "Taxa real anual (%)",
-                    min_value=0.0,
-                    max_value=100.0,
-                    value=6.0,
-                    step=0.1
-                )
-
-                taxa_anual = calcular_hibrido(
-                    ipca,
-                    taxa_real
-                )
-
-            # Investimentos prefixados
-
-            else:
-
-                taxa = st.number_input(
-                    "Taxa anual (%)",
-                    min_value=0.0,
-                    max_value=100.0,
-                    value=12.0,
-                    step=0.1
-                )
-
-                taxa_anual = calcular_prefixado(
-                    taxa
-                )
-
-            st.metric(
-                "Rentabilidade bruta anual",
-                formatar_percentual(taxa_anual)
-            )
+                return
 
             st.divider()
 
@@ -873,6 +1310,16 @@ def pagina_investimentos():
                 )
             )
 
+            if eh_tesouro:
+
+                st.divider()
+
+                configuracao_custos = (
+                    configurar_custos_tesouro(
+                        modalidade
+                    )
+                )
+
     if configuracao_tributaria is None:
         return
 
@@ -882,14 +1329,28 @@ def pagina_investimentos():
 
     try:
 
-        resultado = simular_renda_fixa(
-            capital=capital,
-            aporte=aporte,
-            taxa_anual=taxa_anual,
-            meses=meses,
-            data_inicial=data_inicial,
-            **configuracao_tributaria
-        )
+        if eh_tesouro:
+
+            resultado = simular_tesouro_direto(
+                modalidade=modalidade,
+                capital=capital,
+                aporte=aporte,
+                taxa_anual=taxa_anual,
+                meses=meses,
+                data_inicial=data_inicial,
+                **configuracao_custos
+            )
+
+        else:
+
+            resultado = simular_renda_fixa(
+                capital=capital,
+                aporte=aporte,
+                taxa_anual=taxa_anual,
+                meses=meses,
+                data_inicial=data_inicial,
+                **configuracao_tributaria
+            )
 
     except ValueError as erro:
 
@@ -913,36 +1374,9 @@ def pagina_investimentos():
             meses
         )
 
-        col1, col2 = st.columns(2)
-
-        col1.metric(
-            "Patrimônio bruto",
-            formatar_moeda(
-                resultado["patrimonio_bruto"]
-            )
-        )
-
-        col2.metric(
-            "Rendimento bruto",
-            formatar_moeda(
-                resultado["rendimento_bruto"]
-            )
-        )
-
-        col3, col4 = st.columns(2)
-
-        col3.metric(
-            "Imposto de Renda",
-            formatar_moeda(
-                resultado["total_ir"]
-            )
-        )
-
-        col4.metric(
-            "IOF",
-            formatar_moeda(
-                resultado["total_iof"]
-            )
+        exibir_metricas(
+            resultado,
+            modalidade
         )
 
         exibir_resumo_tributario(resultado)
@@ -950,6 +1384,10 @@ def pagina_investimentos():
         st.subheader("Evolução patrimonial")
 
         exibir_grafico(resultado)
+
+        exibir_composicao_rendimentos(
+            resultado
+        )
 
     # ======================================
     # DETALHAMENTO
@@ -966,14 +1404,23 @@ def pagina_investimentos():
 
     exibir_tabelas(resultado)
 
-    exibir_bases_legais()
+    exibir_bases_legais(modalidade)
 
     st.caption(
         "Simulação educacional para pessoas físicas, "
         "com taxas constantes, aportes ao final de "
         "cada mês e capitalização mensal equivalente. "
         "Não considera carência, liquidez, vencimentos "
-        "individuais, tarifas, tributação mínima anual "
-        "de altas rendas ou oscilações futuras "
-        "dos indicadores."
+        "individuais, preços reais dos títulos, "
+        "tributação mínima anual de altas rendas "
+        "ou oscilações futuras dos indicadores."
     )
+
+    if eh_tesouro:
+
+        st.caption(
+            "Os custos são estimados mensalmente. "
+            "Não são reproduzidos os eventos reais "
+            "de cobrança, a marcação a mercado "
+            "ou os fluxos de juros semestrais."
+        )
