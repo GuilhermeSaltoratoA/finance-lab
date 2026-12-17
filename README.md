@@ -5,14 +5,13 @@
 
 <br>
 
-![Python](https://img.shields.io/badge/Python-3.13-21262D?style=flat-square&logo=python&logoColor=C5F36B)
-![Streamlit](https://img.shields.io/badge/Streamlit-21262D?style=flat-square&logo=streamlit&logoColor=C5F36B)
-![MIT](https://img.shields.io/badge/Licença-MIT-21262D?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.13-21262D?style=flat-square)
+![Licença](https://img.shields.io/badge/Licença-MIT-21262D?style=flat-square)
 [![Release](https://img.shields.io/github/v/release/GuilhermeSaltoratoA/finance-lab?include_prereleases&style=flat-square&color=21262D)](https://github.com/GuilhermeSaltoratoA/finance-lab/releases)
 
 <br>
 
-[![Experimentar aplicação](https://img.shields.io/badge/Experimentar%20aplicação%20↗-C5F36B?style=for-the-badge&logo=streamlit&logoColor=101713)](https://finance-lab-rfjx9wml5vz2hstfv2ttpk.streamlit.app/)
+[![Experimentar aplicação](https://img.shields.io/badge/Experimentar%20aplicação-C5F36B?style=for-the-badge&logo=streamlit&logoColor=101713)](https://finance-lab-rfjx9wml5vz2hstfv2ttpk.streamlit.app/)
 
 </div>
 
@@ -31,18 +30,26 @@ explorando Python, análise de dados e novas tecnologias.
 <tr>
 <td width="50%" align="center">
 
-**Panorama econômico**
+<b>Panorama econômico</b>
+
+<br><br>
 
 <img src="assets/screenshots/inicio.png" alt="Panorama econômico" width="100%">
+
+<br>
 
 <sub>CDI, Selic, IPCA e TR diretamente do Banco Central.</sub>
 
 </td>
 <td width="50%" align="center">
 
-**Simulador de renda fixa**
+<b>Simulador de renda fixa</b>
+
+<br><br>
 
 <img src="assets/screenshots/investimentos.png" alt="Simulador de renda fixa" width="100%">
+
+<br>
 
 <sub>Simulações com CDB, LCI, LCA e taxas personalizadas.</sub>
 
@@ -51,18 +58,26 @@ explorando Python, análise de dados e novas tecnologias.
 <tr>
 <td width="50%" align="center">
 
-**Evolução patrimonial**
+<b>Evolução patrimonial</b>
+
+<br><br>
 
 <img src="assets/screenshots/graficos.png" alt="Evolução patrimonial" width="100%">
+
+<br>
 
 <sub>Comparação entre capital investido e patrimônio bruto e líquido.</sub>
 
 </td>
 <td width="50%" align="center">
 
-**Rentabilidade e tributação**
+<b>Rentabilidade e tributação</b>
+
+<br><br>
 
 <img src="assets/screenshots/tributacao.png" alt="Rentabilidade e tributação" width="100%">
+
+<br>
 
 <sub>Estimativas de IR e IOF com cálculo individual por aporte.</sub>
 
@@ -71,34 +86,13 @@ explorando Python, análise de dados e novas tecnologias.
 </table>
 
 <details>
-<summary><b>Conheça as modalidades de investimento</b></summary>
+<summary><b>Modalidades de investimento</b></summary>
 
 <br>
 
-<img src="assets/screenshots/modalidades.png" alt="Modalidades disponíveis" width="100%">
-
-- CDB pós-fixado — percentual do CDI.
-- CDB prefixado — taxa anual fixa.
-- CDB IPCA+ — inflação e taxa real.
-- LCI e LCA — percentual do CDI.
-- Personalizado — taxa definida pelo usuário.
+<img src="assets/screenshots/modalidades.png" alt="CDB pós-fixado, CDB prefixado, CDB IPCA+, LCI, LCA e personalizado" width="100%">
 
 </details>
-
-## Stack tecnológica
-
-<div align="center">
-
-<img src="https://skillicons.dev/icons?i=python,html,css,git,github,vscode&theme=dark" alt="Stack tecnológica">
-
-<br><br>
-
-<img src="https://img.shields.io/badge/Streamlit-21262D?style=for-the-badge&logo=streamlit&logoColor=C5F36B">
-<img src="https://img.shields.io/badge/Pandas-21262D?style=for-the-badge&logo=pandas&logoColor=C5F36B">
-<img src="https://img.shields.io/badge/Plotly-21262D?style=for-the-badge&logo=plotly&logoColor=C5F36B">
-<img src="https://img.shields.io/badge/uv-21262D?style=for-the-badge&logo=uv&logoColor=C5F36B">
-
-</div>
 
 ## Desenvolvimento
 
@@ -107,7 +101,7 @@ explorando Python, análise de dados e novas tecnologias.
 
 <br>
 
-Com Git e uv instalados:
+Com Git e uv instalados, execute:
 
 ```bash
 git clone https://github.com/GuilhermeSaltoratoA/finance-lab.git
@@ -117,7 +111,7 @@ uv sync
 uv run streamlit run app.py
 ```
 
-Acesse http://localhost:8501 no navegador.
+Acesse [localhost:8501](http://localhost:8501).
 
 </details>
 
@@ -126,38 +120,9 @@ Acesse http://localhost:8501 no navegador.
 
 <br>
 
-A interface, os cálculos financeiros e a integração
-com serviços externos são organizados em módulos
-independentes.
+<img src="assets/screenshots/arquitetura.png" alt="Estrutura modular e arquitetura do FinanceLab" width="100%">
 
-```text
-finance-lab/
-├── .streamlit/
-│   └── config.toml
-├── assets/
-│   ├── screenshots/
-│   └── style.css
-├── scripts/
-│   └── capturar_telas.py
-├── src/
-│   ├── __init__.py
-│   ├── calculos.py
-│   ├── formatacao.py
-│   ├── renda_fixa.py
-│   ├── tributacao.py
-│   ├── investimentos.py
-│   ├── indicadores.py
-│   └── mercado.py
-├── app.py
-├── pyproject.toml
-├── uv.lock
-├── LICENSE
-└── README.md
-```
-
-Os indicadores econômicos são consultados por meio
-da API pública do Sistema Gerenciador de Séries
-Temporais (SGS) do Banco Central.
+<br>
 
 [Portal de Dados Abertos do Banco Central](https://dadosabertos.bcb.gov.br/)
 
@@ -168,30 +133,7 @@ Temporais (SGS) do Banco Central.
 
 <br>
 
-**Implementado**
-
-- [x] Simulador de renda fixa
-- [x] Juros compostos e aportes mensais
-- [x] Rentabilidade prefixada, CDI e IPCA+
-- [x] Estimativas de IR e IOF por aporte
-- [x] Gráficos interativos
-- [x] Integração com Banco Central
-- [x] Interface personalizada e animações
-- [x] Capturas assistidas com Playwright
-- [x] Publicação no Streamlit Community Cloud
-
-**Próximas etapas**
-
-- [ ] Preenchimento automático das taxas
-- [ ] Tesouro Direto e poupança
-- [ ] Comparador de investimentos
-- [ ] Financiamentos SAC e Price
-- [ ] Calculadora de juros e multas
-- [ ] Simulador de CBS e IBS
-- [ ] Exportação em Excel e PDF
-- [ ] Validação das regras tributárias
-- [ ] Testes automatizados
-- [ ] GitHub Actions
+<img src="assets/screenshots/roadmap.png" alt="Funcionalidades implementadas e próximas etapas do FinanceLab" width="100%">
 
 </details>
 
@@ -200,24 +142,33 @@ Temporais (SGS) do Banco Central.
 
 <br>
 
-O FinanceLab possui finalidade educacional.
-
-As projeções utilizam premissas simplificadas de
-rentabilidade e tributação. Não consideram todas
-as particularidades dos produtos financeiros,
-como carência, liquidez, tarifas e oscilações
-futuras dos indicadores.
-
-As regras tributárias ainda estão em processo
-de validação.
-
-Os resultados não constituem recomendações de
-investimento ou garantias de rentabilidade.
-
-As imagens apresentam exemplos ilustrativos e
-dados referentes à data das capturas.
+<img src="assets/screenshots/limitacoes.png" alt="Finalidade educacional, premissas simplificadas, regras tributárias em validação e ausência de garantia de rentabilidade" width="100%">
 
 </details>
+
+## Stack tecnológica
+
+<div align="center">
+
+<img src="https://cdn.simpleicons.org/python/C5F36B" width="32" height="32" alt="Python" title="Python">
+&nbsp;&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/streamlit/C5F36B" width="32" height="32" alt="Streamlit" title="Streamlit">
+&nbsp;&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/pandas/C5F36B" width="32" height="32" alt="Pandas" title="Pandas">
+&nbsp;&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/plotly/C5F36B" width="32" height="32" alt="Plotly" title="Plotly">
+&nbsp;&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/uv/C5F36B" width="32" height="32" alt="uv" title="uv">
+&nbsp;&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/git/C5F36B" width="32" height="32" alt="Git" title="Git">
+&nbsp;&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/github/C5F36B" width="32" height="32" alt="GitHub" title="GitHub">
+
+<br><br>
+
+<sub>Python · Streamlit · Pandas · Plotly · uv · Git · GitHub</sub>
+
+</div>
 
 ---
 
@@ -227,7 +178,11 @@ dados referentes à data das capturas.
 
 Finanças & Tecnologia
 
-[![GitHub](https://img.shields.io/badge/GuilhermeSaltoratoA-21262D?style=flat-square&logo=github&logoColor=C5F36B)](https://github.com/GuilhermeSaltoratoA)
+<a href="https://github.com/GuilhermeSaltoratoA">
+<img src="https://cdn.simpleicons.org/github/C5F36B" width="22" height="22" alt="GitHub">
+</a>
+
+<br><br>
 
 <sub>Open source · <a href="LICENSE">MIT</a></sub>
 
