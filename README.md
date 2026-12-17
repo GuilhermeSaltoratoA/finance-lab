@@ -1,7 +1,9 @@
 
 <div align="center">
 
-<img src="assets/screenshots/banner.png" alt="FinanceLab" width="100%">
+<a href="https://finance-lab-rfjx9wml5vz2hstfv2ttpk.streamlit.app/">
+  <img src="assets/screenshots/banner.png" alt="FinanceLab" width="100%">
+</a>
 
 <br>
 
@@ -86,12 +88,8 @@
 
 <br><br>
 
-<img src="assets/screenshots/arquitetura.png" alt="Arquitetura do projeto" width="100%">
-
-<br>
-
 <a href="https://dadosabertos.bcb.gov.br/">
-<sub>Portal de Dados Abertos do Banco Central</sub>
+  <img src="assets/screenshots/arquitetura.png" alt="Arquitetura do projeto — Portal de Dados Abertos do Banco Central" width="100%">
 </a>
 
 <br><br>
@@ -126,19 +124,33 @@ Acesse [localhost:8501](http://localhost:8501).
 
 <br>
 
-<img src="https://cdn.simpleicons.org/python/C5F36B" width="32" height="32" alt="Python" title="Python">
+<a href="https://www.python.org/">
+  <img src="https://cdn.simpleicons.org/python/C5F36B" width="32" height="32" alt="Python" title="Python">
+</a>
 &nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/streamlit/C5F36B" width="32" height="32" alt="Streamlit" title="Streamlit">
+<a href="https://streamlit.io/">
+  <img src="https://cdn.simpleicons.org/streamlit/C5F36B" width="32" height="32" alt="Streamlit" title="Streamlit">
+</a>
 &nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/pandas/C5F36B" width="32" height="32" alt="Pandas" title="Pandas">
+<a href="https://pandas.pydata.org/">
+  <img src="https://cdn.simpleicons.org/pandas/C5F36B" width="32" height="32" alt="Pandas" title="Pandas">
+</a>
 &nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/plotly/C5F36B" width="32" height="32" alt="Plotly" title="Plotly">
+<a href="https://plotly.com/python/">
+  <img src="https://cdn.simpleicons.org/plotly/C5F36B" width="32" height="32" alt="Plotly" title="Plotly">
+</a>
 &nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/uv/C5F36B" width="32" height="32" alt="uv" title="uv">
+<a href="https://docs.astral.sh/uv/">
+  <img src="https://cdn.simpleicons.org/uv/C5F36B" width="32" height="32" alt="uv" title="uv">
+</a>
 &nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/git/C5F36B" width="32" height="32" alt="Git" title="Git">
+<a href="https://git-scm.com/">
+  <img src="https://cdn.simpleicons.org/git/C5F36B" width="32" height="32" alt="Git" title="Git">
+</a>
 &nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/github/C5F36B" width="32" height="32" alt="GitHub" title="GitHub">
+<a href="https://github.com/">
+  <img src="https://cdn.simpleicons.org/github/C5F36B" width="32" height="32" alt="GitHub" title="GitHub">
+</a>
 
 <br><br>
 
@@ -153,7 +165,7 @@ Acesse [localhost:8501](http://localhost:8501).
 Finanças & Tecnologia
 
 <a href="https://github.com/GuilhermeSaltoratoA">
-<img src="https://cdn.simpleicons.org/github/C5F36B" width="22" height="22" alt="GitHub">
+  <img src="https://cdn.simpleicons.org/github/C5F36B" width="22" height="22" alt="GitHub">
 </a>
 
 <br><br>
