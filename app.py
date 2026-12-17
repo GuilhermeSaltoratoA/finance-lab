@@ -9,6 +9,7 @@ import plotly.express as px
 from src.calculos import juros_compostos
 from src.formatacao import formatar_moeda
 from src.investimentos import pagina_investimentos
+from src.pagina_comparador import pagina_comparador
 from src.mercado import exibir_indicadores
 from src.navegacao import exibir_navegacao
 
@@ -28,7 +29,9 @@ def renderizar_html(conteudo):
     )
 
 
-# Carregamento da identidade visual
+# ==========================================
+# IDENTIDADE VISUAL
+# ==========================================
 
 caminho_css = (
     Path(__file__).parent
@@ -39,8 +42,6 @@ caminho_css = (
 st.html(caminho_css)
 
 
-# Identidade visual
-
 renderizar_html(
     """
     <div class="brand">
@@ -50,12 +51,16 @@ renderizar_html(
 )
 
 
-# Navegação principal
+# ==========================================
+# NAVEGAÇÃO PRINCIPAL
+# ==========================================
 
 pagina = exibir_navegacao()
 
 
-# Página inicial
+# ==========================================
+# PÁGINA INICIAL
+# ==========================================
 
 if pagina == "Início":
 
@@ -135,7 +140,12 @@ if pagina == "Início":
         (
             "📈",
             "Investimentos",
-            "Simule CDB, LCI, LCA e outras taxas."
+            "Simule CDB, LCI, LCA, Tesouro Direto e poupança."
+        ),
+        (
+            "⚖️",
+            "Comparador",
+            "Compare rentabilidade, impostos e custos."
         ),
         (
             "🏦",
@@ -149,7 +159,7 @@ if pagina == "Início":
         )
     ]
 
-    colunas = st.columns(3)
+    colunas = st.columns(4)
 
     for coluna, ferramenta in zip(
         colunas,
@@ -232,14 +242,27 @@ if pagina == "Início":
     )
 
 
-# Investimentos
+# ==========================================
+# INVESTIMENTOS
+# ==========================================
 
 elif pagina == "Investimentos":
 
     pagina_investimentos()
 
 
-# Financiamentos
+# ==========================================
+# COMPARADOR
+# ==========================================
+
+elif pagina == "Comparador":
+
+    pagina_comparador()
+
+
+# ==========================================
+# FINANCIAMENTOS
+# ==========================================
 
 elif pagina == "Financiamentos":
 
@@ -256,7 +279,9 @@ elif pagina == "Financiamentos":
     )
 
 
-# Juros e multas
+# ==========================================
+# JUROS E MULTAS
+# ==========================================
 
 elif pagina == "Juros e multas":
 
@@ -272,7 +297,9 @@ elif pagina == "Juros e multas":
     )
 
 
-# Sobre
+# ==========================================
+# SOBRE
+# ==========================================
 
 elif pagina == "Sobre":
 
@@ -283,19 +310,44 @@ elif pagina == "Sobre":
         "une finanças, programação e análise de dados."
     )
 
+    st.write(
+        "A proposta é transformar cálculos financeiros "
+        "tradicionalmente realizados em planilhas "
+        "em ferramentas interativas."
+    )
+
     st.subheader("Ferramentas disponíveis")
 
     st.markdown(
         """
         - Simulador de renda fixa
-        - Rentabilidade prefixada
-        - Rentabilidade vinculada ao CDI
-        - Rentabilidade vinculada ao IPCA
+        - CDB prefixado, pós-fixado e IPCA+
+        - LCI e LCA
+        - Tesouro Selic, Prefixado e IPCA+
+        - Simulador de poupança
+        - Investimentos personalizados
+        - Comparador de até 10 investimentos
         - Simulação com aportes mensais
-        - Estimativa de IR e IOF
+        - Estimativa de IR e IOF por aporte
+        - Estimativa de custódia e taxas administrativas
+        - Aniversários dos depósitos da poupança
         - Gráficos de patrimônio bruto e líquido
+        - Gráficos de composição dos rendimentos
         - Indicadores econômicos do Banco Central
-        - Taxas automáticas de CDI e IPCA
+        - Taxas automáticas de CDI, Selic, IPCA e TR
+        """
+    )
+
+    st.subheader("Qualidade e desenvolvimento")
+
+    st.markdown(
+        """
+        - Arquitetura modular
+        - Testes automatizados com Pytest
+        - Relatórios de cobertura de código
+        - Integração contínua com GitHub Actions
+        - Controle de versões com Git
+        - Navegação personalizada e animada
         """
     )
 
@@ -308,10 +360,13 @@ elif pagina == "Sobre":
         - Pandas
         - Plotly
         - Requests
+        - Pytest
         - HTML
         - CSS
         - JavaScript
+        - uv
         - Git e GitHub
+        - GitHub Actions
         """
     )
 
@@ -320,6 +375,26 @@ elif pagina == "Sobre":
     st.markdown(
         "[Banco Central do Brasil — Dados Abertos]"
         "(https://dadosabertos.bcb.gov.br/)"
+    )
+
+    st.subheader("Premissas e limitações")
+
+    st.warning(
+        "O FinanceLab possui finalidade educacional. "
+        "As projeções utilizam modelos simplificados "
+        "e não constituem recomendações de investimento."
+    )
+
+    st.markdown(
+        """
+        - Indicadores econômicos constantes nas projeções.
+        - Ausência de marcação a mercado.
+        - Custos financeiros estimados.
+        - Ausência de análise individual de risco e liquidez.
+        - Regras tributárias sujeitas à revisão.
+        - Cenários tributários de 2027 experimentais,
+          pendentes de confirmação documental.
+        """
     )
 
     st.subheader("Desenvolvedor")
@@ -332,7 +407,9 @@ elif pagina == "Sobre":
     )
 
 
-# Rodapé
+# ==========================================
+# RODAPÉ
+# ==========================================
 
 renderizar_html(
     """

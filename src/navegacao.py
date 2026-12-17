@@ -8,6 +8,7 @@ import streamlit.components.v1 as components
 PAGINAS = [
     "Início",
     "Investimentos",
+    "Comparador",
     "Financiamentos",
     "Juros e multas",
     "Sobre"

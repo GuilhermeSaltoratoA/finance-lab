@@ -1,3 +1,4 @@
+
 :root {
     --background: #101713;
     --primary: #C5F36B;
@@ -26,7 +27,7 @@ body {
     position: relative;
 
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
 
     gap: 8px;
     padding: 4px 0;
@@ -42,7 +43,7 @@ body {
     left: 0;
 
     height: 52px;
-    width: calc((100% - 32px) / 5);
+    width: calc((100% - 40px) / 6);
 
     background: var(--primary);
     border-radius: 10px;
@@ -69,10 +70,10 @@ body {
     align-items: center;
     justify-content: center;
 
-    gap: 10px;
+    gap: 8px;
 
     height: 52px;
-    padding: 10px 12px;
+    padding: 10px 8px;
 
     border: none;
     border-radius: 10px;
@@ -81,7 +82,7 @@ body {
     color: var(--text);
 
     font-family: Arial, sans-serif;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
 
     cursor: pointer;
@@ -90,6 +91,11 @@ body {
         color 250ms ease,
         background-color 250ms ease,
         transform 150ms ease;
+}
+
+.nav-button span {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 
@@ -148,7 +154,7 @@ body {
 
 /* Responsividade */
 
-@media (max-width: 800px) {
+@media (max-width: 1000px) {
 
     .nav-button {
         flex-direction: column;
@@ -171,7 +177,7 @@ body {
     }
 
     .nav-button {
-        font-size: 10px;
+        font-size: 9px;
         padding: 4px 2px;
     }
 
