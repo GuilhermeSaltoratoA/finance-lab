@@ -1,0 +1,197 @@
+:root {
+    --background: #101713;
+    --primary: #C5F36B;
+    --text: #F5F8F4;
+    --dark: #142016;
+    --duration: 380ms;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: Arial, sans-serif;
+    color: var(--text);
+    overflow: hidden;
+}
+
+
+/* Navegação principal */
+
+.navigation {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    gap: 8px;
+    padding: 4px 0;
+}
+
+
+/* Destaque deslizante */
+
+.indicator {
+    position: absolute;
+
+    top: 4px;
+    left: 0;
+
+    height: 52px;
+    width: calc((100% - 32px) / 5);
+
+    background: var(--primary);
+    border-radius: 10px;
+
+    transform: translateX(0);
+
+    transition:
+        transform var(--duration)
+        cubic-bezier(0.22, 1, 0.36, 1),
+        width var(--duration)
+        cubic-bezier(0.22, 1, 0.36, 1);
+
+    pointer-events: none;
+}
+
+
+/* Botões */
+
+.nav-button {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    height: 52px;
+    padding: 10px 12px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: transparent;
+    color: var(--text);
+
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        color 250ms ease,
+        background-color 250ms ease,
+        transform 150ms ease;
+}
+
+
+/* Ícones */
+
+.nav-button svg {
+    width: 19px;
+    height: 19px;
+
+    flex-shrink: 0;
+
+    stroke: var(--primary);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    fill: none;
+
+    transition: stroke 250ms ease;
+}
+
+
+/* Aba selecionada */
+
+.nav-button.active {
+    color: var(--dark);
+    font-weight: 700;
+}
+
+.nav-button.active svg {
+    stroke: var(--dark);
+}
+
+
+/* Hover */
+
+.nav-button:not(.active):hover {
+    background: rgba(197, 243, 107, 0.07);
+}
+
+
+/* Clique */
+
+.nav-button:active {
+    transform: scale(0.97);
+}
+
+
+/* Navegação por teclado */
+
+.nav-button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -3px;
+}
+
+
+/* Responsividade */
+
+@media (max-width: 800px) {
+
+    .nav-button {
+        flex-direction: column;
+        font-size: 11px;
+        gap: 5px;
+        padding: 5px;
+        height: 64px;
+    }
+
+    .indicator {
+        height: 64px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .navigation {
+        gap: 4px;
+    }
+
+    .nav-button {
+        font-size: 10px;
+        padding: 4px 2px;
+    }
+
+    .nav-button svg {
+        width: 17px;
+        height: 17px;
+    }
+
+}
+
+
+/* Acessibilidade */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}

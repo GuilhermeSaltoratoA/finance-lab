@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from textwrap import dedent
 
@@ -5,12 +6,11 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from streamlit_option_menu import option_menu
-
 from src.calculos import juros_compostos
 from src.formatacao import formatar_moeda
 from src.investimentos import pagina_investimentos
 from src.mercado import exibir_indicadores
+from src.navegacao import exibir_navegacao
 
 
 st.set_page_config(
@@ -22,17 +22,25 @@ st.set_page_config(
 
 
 def renderizar_html(conteudo):
-    st.html(dedent(conteudo).strip())
 
+    st.html(
+        dedent(conteudo).strip()
+    )
+
+
+# Carregamento da identidade visual
 
 caminho_css = (
-    Path(__file__).parent / "assets" / "style.css"
+    Path(__file__).parent
+    / "assets"
+    / "style.css"
 )
 
 st.html(caminho_css)
 
 
 # Identidade visual
+
 renderizar_html(
     """
     <div class="brand">
@@ -43,62 +51,12 @@ renderizar_html(
 
 
 # Navegação principal
-pagina = option_menu(
-    menu_title=None,
 
-    options=[
-        "Início",
-        "Investimentos",
-        "Financiamentos",
-        "Juros e multas",
-        "Sobre"
-    ],
-
-    icons=[
-        "house",
-        "graph-up-arrow",
-        "bank",
-        "calculator",
-        "info-circle"
-    ],
-
-    default_index=0,
-    orientation="horizontal",
-
-    styles={
-        "container": {
-            "padding": "5px",
-            "background-color": "#101713"
-        },
-
-        "icon": {
-            "font-size": "18px",
-            "color": "#C5F36B"
-        },
-
-        "nav-link": {
-            "font-family": "Arial, sans-serif",
-            "font-size": "15px",
-            "font-weight": "600",
-            "letter-spacing": "0.2px",
-            "color": "#F5F8F4",
-            "border-radius": "10px",
-            "padding": "12px",
-            "margin": "0px 3px",
-            "transition": "all 0.2s ease",
-            "--hover-color": "#26352A"
-        },
-
-        "nav-link-selected": {
-            "background-color": "#C5F36B",
-            "color": "#142016",
-            "font-weight": "700"
-        }
-    }
-)
+pagina = exibir_navegacao()
 
 
 # Página inicial
+
 if pagina == "Início":
 
     renderizar_html(
@@ -113,12 +71,10 @@ if pagina == "Início":
         """
     )
 
-    # Indicadores econômicos
     exibir_indicadores()
 
     st.divider()
 
-    # Simulação ilustrativa
     capital = 1000
     aporte = 200
     taxa = 1
@@ -153,6 +109,7 @@ if pagina == "Início":
 
                 <div>
                     <small>Total investido</small>
+
                     <strong>
                         {formatar_moeda(total_investido)}
                     </strong>
@@ -160,6 +117,7 @@ if pagina == "Início":
 
                 <div>
                     <small>Rendimentos brutos</small>
+
                     <strong>
                         + {formatar_moeda(juros)}
                     </strong>
@@ -197,9 +155,11 @@ if pagina == "Início":
         colunas,
         ferramentas
     ):
+
         icone, titulo, descricao = ferramenta
 
         with coluna:
+
             renderizar_html(
                 f"""
                 <div class="tool-card">
@@ -273,12 +233,14 @@ if pagina == "Início":
 
 
 # Investimentos
+
 elif pagina == "Investimentos":
 
     pagina_investimentos()
 
 
 # Financiamentos
+
 elif pagina == "Financiamentos":
 
     st.header("Simulador de financiamentos")
@@ -295,6 +257,7 @@ elif pagina == "Financiamentos":
 
 
 # Juros e multas
+
 elif pagina == "Juros e multas":
 
     st.header("Calculadora de juros e multas")
@@ -304,10 +267,13 @@ elif pagina == "Juros e multas":
         "sobre pagamentos em atraso."
     )
 
-    st.info("Em desenvolvimento.")
+    st.info(
+        "Em desenvolvimento."
+    )
 
 
 # Sobre
+
 elif pagina == "Sobre":
 
     st.header("Sobre o FinanceLab")
@@ -329,6 +295,7 @@ elif pagina == "Sobre":
         - Estimativa de IR e IOF
         - Gráficos de patrimônio bruto e líquido
         - Indicadores econômicos do Banco Central
+        - Taxas automáticas de CDI e IPCA
         """
     )
 
@@ -341,7 +308,9 @@ elif pagina == "Sobre":
         - Pandas
         - Plotly
         - Requests
-        - HTML e CSS
+        - HTML
+        - CSS
+        - JavaScript
         - Git e GitHub
         """
     )
@@ -364,6 +333,7 @@ elif pagina == "Sobre":
 
 
 # Rodapé
+
 renderizar_html(
     """
     <div class="footer">

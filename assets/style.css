@@ -1,9 +1,25 @@
+
+/* ==========================================
+   FINANCELAB — VARIÁVEIS GLOBAIS
+   ========================================== */
+
+:root {
+    --fl-background: #101713;
+    --fl-surface: #1C2720;
+    --fl-border: #304331;
+    --fl-primary: #C5F36B;
+    --fl-text: #F5F8F4;
+    --fl-muted: #A5B5A9;
+    --fl-dark: #142016;
+}
+
+
 /* ==========================================
    ESTRUTURA PRINCIPAL
    ========================================== */
 
 .stApp {
-    background-color: #101713;
+    background-color: var(--fl-background);
 }
 
 .block-container {
@@ -12,30 +28,10 @@
     padding-bottom: 2rem;
 }
 
-[data-testid="stHeader"] {
-    background: transparent;
-}
-
-[data-testid="stSidebar"] {
-    display: none;
-}
-
 
 /* ==========================================
-   ANIMAÇÕES
+   ANIMAÇÕES VISUAIS
    ========================================== */
-
-@keyframes fadeSlideUp {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
 @keyframes fadeIn {
     from {
@@ -56,11 +52,11 @@
     font-size: 32px;
     font-weight: 800;
     letter-spacing: -2px;
-    color: #F5F8F4;
+    color: var(--fl-text);
 }
 
 .brand span {
-    color: #C5F36B;
+    color: var(--fl-primary);
 }
 
 .hero-title {
@@ -69,14 +65,16 @@
     letter-spacing: -1px;
     margin-top: 20px;
     margin-bottom: 6px;
-    animation: fadeSlideUp 0.35s ease-out both;
+
+    animation: fadeIn 0.35s ease-out;
 }
 
 .hero-description {
-    color: #A5B5A9;
+    color: var(--fl-muted);
     font-size: 15px;
     margin-bottom: 24px;
-    animation: fadeSlideUp 0.4s ease-out both;
+
+    animation: fadeIn 0.4s ease-out;
 }
 
 
@@ -91,20 +89,20 @@
         #A6DB50
     );
 
-    color: #142016;
+    color: var(--fl-dark);
     border-radius: 24px;
     padding: 32px;
     margin-bottom: 24px;
 
-    animation: fadeSlideUp 0.45s ease-out both;
+    animation: fadeIn 0.45s ease-out;
 
     transition:
-        box-shadow 0.25s ease,
-        transform 0.25s ease;
+        box-shadow 0.25s ease;
 }
 
 .balance-card:hover {
-    box-shadow: 0 8px 30px rgba(197, 243, 107, 0.12);
+    box-shadow:
+        0 8px 30px rgba(197, 243, 107, 0.12);
 }
 
 .balance-label {
@@ -129,8 +127,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 48px;
+
     margin-top: 24px;
     padding-top: 20px;
+
     border-top: 1px solid #8FB744;
 }
 
@@ -149,25 +149,25 @@
    ========================================== */
 
 .tool-card {
-    background: #1C2720;
-    border: 1px solid #304331;
+    background: var(--fl-surface);
+
+    border: 1px solid var(--fl-border);
     border-radius: 18px;
+
     padding: 24px;
     min-height: 170px;
 
-    animation: fadeIn 0.5s ease-out both;
+    animation: fadeIn 0.5s ease-out;
 
     transition:
-        transform 0.25s ease,
         background-color 0.25s ease,
         border-color 0.25s ease,
         box-shadow 0.25s ease;
 }
 
 .tool-card:hover {
-    transform: translateY(-5px);
     background-color: #243229;
-    border-color: #C5F36B;
+    border-color: var(--fl-primary);
 
     box-shadow:
         0 8px 24px rgba(0, 0, 0, 0.2);
@@ -176,12 +176,6 @@
 .tool-icon {
     font-size: 28px;
     margin-bottom: 16px;
-
-    transition: transform 0.25s ease;
-}
-
-.tool-card:hover .tool-icon {
-    transform: scale(1.12);
 }
 
 .tool-title {
@@ -192,47 +186,21 @@
 
 .tool-description {
     font-size: 14px;
-    color: #A5B5A9;
+    color: var(--fl-muted);
 }
 
 
 /* ==========================================
-   TÍTULOS E CONTEÚDOS
-   ========================================== */
-
-[data-testid="stHeading"] {
-    animation: fadeSlideUp 0.35s ease-out both;
-}
-
-[data-testid="stAlert"] {
-    animation: fadeSlideUp 0.4s ease-out both;
-}
-
-
-/* ==========================================
-   GRÁFICOS E TABELAS
-   ========================================== */
-
-[data-testid="stPlotlyChart"] {
-    animation: fadeSlideUp 0.5s ease-out both;
-}
-
-[data-testid="stDataFrame"] {
-    animation: fadeIn 0.4s ease-out both;
-}
-
-
-/* ==========================================
-   INDICADORES
+   INDICADORES FINANCEIROS
    ========================================== */
 
 [data-testid="stMetric"] {
-    background-color: #1C2720;
-    border: 1px solid #304331;
-    border-radius: 16px;
-    padding: 20px;
+    background-color: var(--fl-surface);
 
-    animation: fadeSlideUp 0.4s ease-out both;
+    border: 1px solid var(--fl-border);
+    border-radius: 16px;
+
+    padding: 20px;
 
     transition:
         border-color 0.25s ease,
@@ -240,7 +208,7 @@
 }
 
 [data-testid="stMetric"]:hover {
-    border-color: #C5F36B;
+    border-color: var(--fl-primary);
 }
 
 
@@ -256,18 +224,12 @@
     transition:
         background-color 0.2s ease,
         border-color 0.2s ease,
-        color 0.2s ease,
-        transform 0.2s ease;
+        color 0.2s ease;
 }
 
 .stButton > button:hover {
-    border-color: #C5F36B;
-    color: #C5F36B;
-    transform: translateY(-2px);
-}
-
-.stButton > button:active {
-    transform: scale(0.98);
+    border-color: var(--fl-primary);
+    color: var(--fl-primary);
 }
 
 
@@ -278,9 +240,44 @@
 .footer {
     margin-top: 40px;
     padding-top: 20px;
-    border-top: 1px solid #304331;
+
+    border-top: 1px solid var(--fl-border);
+
     color: #819287;
     font-size: 12px;
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    .brand {
+        font-size: 28px;
+    }
+
+    .hero-title {
+        font-size: 26px;
+    }
+
+    .balance-card {
+        padding: 24px;
+    }
+
+    .balance-details {
+        gap: 24px;
+    }
+
+    .balance-details strong {
+        font-size: 18px;
+    }
+
+    .tool-card {
+        padding: 20px;
+    }
+
 }
 
 
@@ -289,10 +286,15 @@
    ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+
+    .hero-title,
+    .hero-description,
+    .balance-card,
+    .tool-card,
+    [data-testid="stMetric"],
+    .stButton > button {
         animation: none !important;
         transition: none !important;
     }
+
 }

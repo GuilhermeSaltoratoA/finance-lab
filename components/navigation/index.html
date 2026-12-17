@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FinanceLab Navigation</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <nav class="navigation" id="navigation"
+         aria-label="Navegação principal">
+
+        <div class="indicator" id="indicator"></div>
+
+        <button class="nav-button" data-page="Início"
+                aria-pressed="false">
+
+            <svg viewBox="0 0 24 24">
+                <path d="M3 10L12 3L21 10V21H3Z"/>
+                <path d="M9 21V13H15V21"/>
+            </svg>
+
+            <span>Início</span>
+
+        </button>
+
+        <button class="nav-button" data-page="Investimentos"
+                aria-pressed="false">
+
+            <svg viewBox="0 0 24 24">
+                <path d="M3 3V21H21"/>
+                <path d="M6 15L11 10L15 13L21 5"/>
+                <path d="M16 5H21V10"/>
+            </svg>
+
+            <span>Investimentos</span>
+
+        </button>
+
+        <button class="nav-button" data-page="Financiamentos"
+                aria-pressed="false">
+
+            <svg viewBox="0 0 24 24">
+                <path d="M2 8L12 3L22 8Z"/>
+                <path d="M5 11V18"/>
+                <path d="M10 11V18"/>
+                <path d="M14 11V18"/>
+                <path d="M19 11V18"/>
+                <path d="M3 21H21"/>
+            </svg>
+
+            <span>Financiamentos</span>
+
+        </button>
+
+        <button class="nav-button" data-page="Juros e multas"
+                aria-pressed="false">
+
+            <svg viewBox="0 0 24 24">
+                <rect x="5" y="2"
+                      width="14" height="20" rx="2"/>
+                <path d="M8 6H16"/>
+                <path d="M8 11H10M14 11H16"/>
+                <path d="M8 15H10M14 15H16"/>
+                <path d="M8 19H10M14 19H16"/>
+            </svg>
+
+            <span>Juros e multas</span>
+
+        </button>
+
+        <button class="nav-button" data-page="Sobre"
+                aria-pressed="false">
+
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 11V17"/>
+                <path d="M12 7H12.01"/>
+            </svg>
+
+            <span>Sobre</span>
+
+        </button>
+
+    </nav>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
