@@ -22,6 +22,13 @@ from src.renda_fixa import (
 
 from src.tributacao import identificar_regime_ir
 
+from src.poupanca import (
+    identificar_regra_poupanca,
+    calcular_rentabilidade_poupanca,
+    calcular_rentabilidade_anual_poupanca,
+    simular_poupanca
+)
+
 from src.tesouro_direto import (
     MODALIDADES_TESOURO,
     TAXA_CUSTODIA_B3,
@@ -109,6 +116,13 @@ MODALIDADES = {
         ),
         "indexador": "IPCA"
     },
+    "Poupança": {
+        "descricao": (
+            "Aplicação com remuneração vinculada "
+            "à Selic e à Taxa Referencial (TR)."
+        ),
+        "indexador": "Poupança"
+    },
     "Personalizado": {
         "descricao": (
             "Simulação com rentabilidade e tributação "
@@ -147,6 +161,12 @@ def selecionar_taxa_indicador(chave, modalidade):
             "padrao": 4.5,
             "minimo": -10.0
         },
+        "tr": {
+            "nome": "TR",
+            "titulo": "TR mensal",
+            "padrao": 0.169,
+            "minimo": 0.0
+        },
         "selic": {
             "nome": "Selic",
             "titulo": "Meta Selic anual",
@@ -163,14 +183,14 @@ def selecionar_taxa_indicador(chave, modalidade):
             "Banco Central — automática",
             "Taxa personalizada"
         ],
-        key=f"origem_{modalidade}"
+        key=f"origem_{modalidade}_{chave}"
     )
 
     if origem == "Banco Central — automática":
 
         if st.button(
             "Atualizar indicador",
-            key=f"atualizar_{modalidade}"
+            key=f"atualizar_{modalidade}_{chave}"
         ):
             carregar_indicadores.clear()
 
@@ -178,7 +198,11 @@ def selecionar_taxa_indicador(chave, modalidade):
 
             indicadores, _ = carregar_indicadores()
 
-        indicador = indicadores[chave]
+        indicador = indicadores.get(chave, {
+            "disponivel": False,
+            "valor": None,
+            "data": None
+        })
 
         if (
             indicador["disponivel"]
@@ -189,7 +213,11 @@ def selecionar_taxa_indicador(chave, modalidade):
 
             st.metric(
                 config["titulo"],
-                formatar_percentual(valor)
+                (
+                    f"{valor:.4f}%".replace(".", ",")
+                    if chave == "tr"
+                    else formatar_percentual(valor)
+                )
             )
 
             st.caption(
@@ -214,18 +242,81 @@ def selecionar_taxa_indicador(chave, modalidade):
         )
 
     return st.number_input(
-        f"{config['nome']} anual estimado (%)",
+        (
+            "TR mensal estimada (%)"
+            if chave == "tr"
+            else f"{config['nome']} anual estimado (%)"
+        ),
         min_value=config["minimo"],
         max_value=100.0,
         value=config["padrao"],
-        step=0.1,
-        key=f"taxa_manual_{modalidade}"
+        step=0.001 if chave == "tr" else 0.1,
+        format="%.4f" if chave == "tr" else "%.2f",
+        key=f"taxa_manual_{modalidade}_{chave}"
     )
 
 
 # ==========================================
 # CONFIGURAÇÃO DA RENTABILIDADE
 # ==========================================
+
+def configurar_rentabilidade_poupanca():
+
+    st.subheader("Rentabilidade")
+
+    st.markdown("**Meta Selic**")
+
+    selic = selecionar_taxa_indicador(
+        "selic",
+        "Poupança"
+    )
+
+    st.markdown("**Taxa Referencial**")
+
+    tr = selecionar_taxa_indicador(
+        "tr",
+        "Poupança"
+    )
+
+    regra = identificar_regra_poupanca(selic)
+
+    taxa_mensal = calcular_rentabilidade_poupanca(
+        selic,
+        tr
+    )
+
+    taxa_anual = calcular_rentabilidade_anual_poupanca(
+        selic,
+        tr
+    )
+
+    st.info(regra["descricao"])
+
+    st.metric(
+        "Rentabilidade mensal",
+        f"{taxa_mensal:.4f}%".replace(".", ",")
+    )
+
+    st.metric(
+        "Rentabilidade anual equivalente",
+        formatar_percentual(taxa_anual)
+    )
+
+    st.caption(
+        "O rendimento é creditado somente após "
+        "cada aniversário completo do depósito."
+    )
+
+    st.caption(
+        "Selic e TR são mantidas constantes "
+        "durante a projeção."
+    )
+
+    return {
+        "selic_anual": selic,
+        "tr_mensal": tr
+    }
+
 
 def configurar_rentabilidade(modalidade):
 
@@ -406,6 +497,27 @@ def configurar_tributacao(
         "data_emissao": None,
         "data_integralizacao": None
     }
+
+    if modalidade == "Poupança":
+
+        st.metric(
+            "Imposto de Renda",
+            "Isento"
+        )
+
+        st.metric(
+            "IOF",
+            "0,00%"
+        )
+
+        st.caption(
+            "Simulação de depósitos de pessoa física."
+        )
+
+        configuracao["isento_ir"] = True
+        configuracao["isento_iof"] = True
+
+        return configuracao
 
     # LCI e LCA
 
@@ -1042,7 +1154,13 @@ def exibir_tabelas(resultado):
             width="stretch"
         )
 
-    with st.expander("Tributação por aporte"):
+    titulo_detalhamento = (
+        "Aniversários e rendimentos por depósito"
+        if resultado.get("modalidade") == "Poupança"
+        else "Tributação por aporte"
+    )
+
+    with st.expander(titulo_detalhamento):
 
         df = pd.DataFrame(
             resultado["detalhamento_aportes"]
@@ -1056,8 +1174,12 @@ def exibir_tabelas(resultado):
 
         for coluna in [
             "Data da aplicação",
-            "Data do resgate"
+            "Data do resgate",
+            "Data-base de aniversário"
         ]:
+
+            if coluna not in df.columns:
+                continue
 
             df[coluna] = pd.to_datetime(
                 df[coluna]
@@ -1098,7 +1220,7 @@ def exibir_tabelas(resultado):
                 errors="ignore"
             )
 
-        if "total_custos" in resultado:
+        if resultado.get("modalidade") in MODALIDADES_TESOURO:
 
             df = df.rename(columns={
                 "Rendimento líquido": (
@@ -1112,12 +1234,23 @@ def exibir_tabelas(resultado):
             width="stretch"
         )
 
-        st.caption(
-            "Estimativa da tributação individual "
-            "no resgate final de cada aplicação."
-        )
+        if resultado.get("modalidade") == "Poupança":
 
-        if "total_custos" in resultado:
+            st.caption(
+                "Cada depósito possui sua própria "
+                "data-base de aniversário. Depósitos "
+                "nos dias 29, 30 e 31 utilizam o "
+                "primeiro dia do mês seguinte."
+            )
+
+        else:
+
+            st.caption(
+                "Estimativa da tributação individual "
+                "no resgate final de cada aplicação."
+            )
+
+        if resultado.get("modalidade") in MODALIDADES_TESOURO:
 
             st.caption(
                 "Os custos de custódia e administração "
@@ -1126,7 +1259,7 @@ def exibir_tabelas(resultado):
                 "entre os aportes."
             )
 
-    if "total_custos" in resultado:
+    if resultado.get("modalidade") in MODALIDADES_TESOURO:
 
         with st.expander("Detalhamento dos custos"):
 
@@ -1169,6 +1302,29 @@ def exibir_tabelas(resultado):
 def exibir_bases_legais(modalidade):
 
     with st.expander("Legislação e premissas tributárias"):
+
+        if modalidade == "Poupança":
+
+            st.markdown("""
+            **Remuneração da poupança**
+
+            [Lei nº 8.177/1991](https://www.planalto.gov.br/ccivil_03/leis/l8177.htm)
+
+            [Lei nº 12.703/2012](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm)
+
+            - Depósitos realizados a partir de 04/05/2012.
+            - Selic e TR constantes na projeção.
+            - Rendimentos por aniversário completo.
+            - Simulação para pessoas físicas.
+            - Sem retiradas intermediárias.
+            """)
+
+            st.caption(
+                "Modelo educacional simplificado. "
+                "Referências sujeitas à revisão."
+            )
+
+            return
 
         st.markdown(
             f"""
@@ -1252,6 +1408,10 @@ def pagina_investimentos():
 
     configuracao_custos = {}
 
+    configuracao_poupanca = {}
+
+    eh_poupanca = modalidade == "Poupança" 
+
     with esquerda:
 
         with st.container(border=True):
@@ -1289,9 +1449,17 @@ def pagina_investimentos():
 
             try:
 
-                taxa_anual = configurar_rentabilidade(
-                    modalidade
-                )
+                if eh_poupanca:
+
+                    configuracao_poupanca = (
+                        configurar_rentabilidade_poupanca()
+                    )
+
+                else:
+
+                    taxa_anual = configurar_rentabilidade(
+                        modalidade
+                    )
 
             except ValueError as erro:
 
@@ -1329,7 +1497,17 @@ def pagina_investimentos():
 
     try:
 
-        if eh_tesouro:
+        if eh_poupanca:
+
+            resultado = simular_poupanca(
+                capital=capital,
+                aporte=aporte,
+                meses=meses,
+                data_inicial=data_inicial,
+                **configuracao_poupanca
+            )
+
+        elif eh_tesouro:
 
             resultado = simular_tesouro_direto(
                 modalidade=modalidade,
@@ -1405,6 +1583,15 @@ def pagina_investimentos():
     exibir_tabelas(resultado)
 
     exibir_bases_legais(modalidade)
+
+    if eh_poupanca:
+
+        st.caption(
+            "A poupança remunera os depósitos por "
+            "aniversários completos. A taxa anual "
+            "equivalente não garante o mesmo retorno "
+            "em períodos sem aniversário completo."
+        )
 
     st.caption(
         "Simulação educacional para pessoas físicas, "
